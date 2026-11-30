@@ -17,9 +17,9 @@
   const ICF = i => ({ 40737: '40737c', 41244: '41244c', 49099: '49099c', 40418: '40418c' })[i] || i;
   if (window.GRD && !GRD[20023]) GRD[20023] = 18;
   const MADDG = { 1603: 1, 1644: 1, 1646: 1, 1820: 1 };
-  const OBX = new Set([1, 2, 4, 25, 26, 27, 28, 30, 31, 32, 33, 35, 36, 37, 47, 48, 51, 53, 54, 55, 56, 59, 60, 61, 63, 65, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 252, 253, 254, 360, 807, 808, 809, 810, 811, 812, 813, 814, 2601, 2602, 2603, 2700, 2701, 2702, 4001, 4100, 4201, 4202, 4203, 4401]);
-  const CROPSET = new Set([101, 111, 121, 131, 141, 151, 161, 171, 181, 191, 2711, 2712, 3031, 3032, 3033, 3034, 1, 2, 25, 26, 27, 28, 30, 31, 32, 33, 35, 36, 37, 47, 48, 51, 53, 54, 55, 56, 59, 60, 61, 63, 65, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 252, 253, 254, 360, 807, 808, 809, 810, 811, 812, 813, 2700, 2701, 2702, 4001, 4401, 4, 814, 2601, 2602, 2603, 4201, 4202, 4203, 4100, 4301]);
-  const FRAMES = { 1: { t: 0, a: 6464.2, b: 6236.6, c: 1068.2, d: 701.9 }, 2: { t: 0, a: 6933.0, b: 6026.5, c: 1100.0, d: 934.2 }, 4: { t: 0, a: 4005.2, b: 5091.1, c: 1054.3, d: 829.4 }, 25: { t: 0, a: 2595.9, b: 6502.4, c: 752.7, d: 537.6 }, 26: { t: 0, a: 4413.5, b: 7098.5, c: 860.7, d: 640.9 }, 27: { t: 0, a: 4755.6, b: 5614.8, c: 834.7, d: 621.7 }, 28: { t: 0, a: 4529.0, b: 5515.3, c: 889.7, d: 817.4 }, 30: { t: 0, a: 6100.0, b: 6296.8, c: 650.2, d: 603.2 }, 31: { t: 0, a: 5162.4, b: 6178.7, c: 680.3, d: 619.4 }, 32: { t: 0, a: 6190.3, b: 5477.3, c: 666.4, d: 589.3 }, 33: { t: 0, a: 6023.6, b: 6755.2, c: 698.8, d: 607.8 }, 35: { t: 0, a: 7232.0, b: 6107.0, c: 675.6, d: 649.5 }, 36: { t: 0, a: 4738.8, b: 6148.6, c: 640.9, d: 603.2 }, 37: { t: 0, a: 5785.2, b: 6141.7, c: 715.0, d: 661.1 }, 47: { t: 0, a: 2451.6, b: 6095.4, c: 1226.6, d: 258.3 }, 48: { t: 0, a: 4305.9, b: 6065.3, c: 631.6, d: 529.1 }, 51: { t: 0, a: 4781.6, b: 6216.9, c: 1048.2, d: 734.7 }, 53: { t: 0, a: 5225.7, b: 6082.3, c: 655.3, d: 609.3 }, 54: { t: 0, a: 7239.8, b: 6101.6, c: 740.2, d: 667.1 }, 55: { t: 1, a: 4608.0, b: 6144.0, c: 377.5, d: 189.4 }, 56: { t: 1, a: 6066.8, b: 5974.2, c: 297.9, d: 270.3 }, 59: { t: 0, a: 3231.5, b: 5751.4, c: 529.1, d: 434.7 }, 60: { t: 0, a: 2635.9, b: 5674.0, c: 750.7, d: 570.9 }, 61: { t: 0, a: 2953.9, b: 6174.1, c: 636.3, d: 554.6 }, 63: { t: 0, a: 5339.8, b: 5166.5, c: 1218.3, d: 1018.9 }, 65: { t: 0, a: 3246.4, b: 6075.3, c: 595.8, d: 449.3 }, 252: { t: 1, a: 1795.4, b: 5973.3, c: 74.2, d: 395.1 }, 253: { t: 0, a: 2646.4, b: 6066.2, c: 751.3, d: 664.1 }, 254: { t: 1, a: 5030.4, b: 5813.8, c: 324.5, d: 681.6 }, 807: { t: 0, a: 7046.2, b: 6220.0, c: 887.5, d: 684.0 }, 808: { t: 0, a: 6119.8, b: 6043.8, c: 804.5, d: 618.3 }, 809: { t: 0, a: 6137.1, b: 5898.6, c: 1174.4, d: 867.2 }, 810: { t: 0, a: 5846.7, b: 6080.5, c: 1562.9, d: 409.6 }, 811: { t: 0, a: 5971.2, b: 5929.7, c: 566.4, d: 566.4 }, 812: { t: 0, a: 6047.2, b: 6088.7, c: 718.1, d: 580.3 }, 813: { t: 0, a: 6240.8, b: 6005.7, c: 676.6, d: 601.0 }, 814: { t: 0, a: 5333.3, b: 6267.9, c: 889.1, d: 753.7 }, 2601: { t: 0, a: 15572.6, b: 6127.5, c: 1361.3, d: 1211.4 }, 2602: { t: 0, a: 10240.0, b: 7847.2, c: 1751.5, d: 1514.9 }, 2603: { t: 0, a: 11844.1, b: 4841.3, c: 2083.9, d: 705.6 }, 2700: { t: 0, a: 7504.5, b: 6272.9, c: 1676.2, d: 1291.9 }, 4001: { t: 0, a: 7046.9, b: 6123.4, c: 1247.0, d: 801.8 }, 4100: { t: 0, a: 15360.0, b: 7448.8, c: 1968.7, d: 1546.7 }, 4201: { t: 0, a: 20096.0, b: 5427.6, c: 1433.6, d: 1189.5 }, 4202: { t: 0, a: 13780.6, b: 6757.2, c: 1766.0, d: 1536.4 }, 4203: { t: 0, a: 16468.6, b: 3967.9, c: 1534.8, d: 1406.3 }, 4401: { t: 0, a: 13448.9, b: 7321.0, c: 1554.3, d: 1285.7 } };
+  const OBX = new Set([72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 360, 2601, 2602, 2603, 2701, 2702]);
+  const CROPSET = new Set([72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 360, 2601, 2602, 2603, 2701, 2702]);
+  const FRAMES = { 2601: { t: 0, a: 15572.6, b: 6127.5, c: 1361.3, d: 1211.4 }, 2602: { t: 0, a: 10240.0, b: 7847.2, c: 1751.5, d: 1514.9 }, 2603: { t: 0, a: 11844.1, b: 4841.3, c: 2083.9, d: 705.6 } };
   const AMAP = () => (!village && curMapId === 0) ? 2700 : curMapId;
   const HPORB = new Image(); HPORB.src = GH_ASSETS + 'old/hporb.png';
   const XPGEM = new Image(); XPGEM.src = GH_ASSETS + 'old/xpgem.png';
@@ -1927,7 +1927,7 @@
       if (RANGED[45291]) RANGED[45291].lead = 1;
       if (has(45263)) delete SPELLER[45263];
       if (SPELLER[45617]) { const d = DATA.monsters.find(m => m.id === 45617), a = d && d.acts.spell ? 'spell' : d && d.acts.attack ? 'attack' : 'altattack'; SPELLER[45617] = { r: 460, self: 1, L: [{ act: a, orc: 'fog', bolts: 1, pct: 0.6, fx: 1794, fsnd: 657, cdk: 'fgT', cdv: 22, n: '火焰雨' }, { act: a, fx: 5510, mul: 1.8, area: 220, n: '火焰之圈' }] }; }
-      window.__ORB = { 947362: { far: 1 }, 942112: { far: 1 }, 944937: { far: 1 }, 944556: { far: 1 }, 944095: { far: 1 }, 944482: { role: 'charge' }, 941162: { reach: 150 }, 941020: { leap: 1 }, 942086: { spd: 1.4, leap: 1 }, 941525: { dr: 0.7 }, 942147: { dodge: 0.4, hp: 1.8 }, 944935: { dash: 1 }, 45206: { grp: 5, boom: 100 }, 45257: { spd: 1.6, fly: 1 }, 45263: { spd: 2.2, kami: 60 }, 45341: { spd: 1.6 }, 45365: { dodge: 0.35 }, 45515: { fog: { pct: 0.5, fx: 10, cd: 22 } }, 45617: { bhp: 11 } };
+      window.__ORB = { 947362: { far: 1 }, 942112: { far: 1 }, 944937: { far: 1 }, 944556: { far: 1 }, 944095: { far: 1 }, 944482: { role: 'charge' }, 941162: { reach: 150 }, 941020: { leap: 1 }, 942086: { spd: 1.4, leap: 1 }, 941525: { dr: 0.7 }, 942147: { dodge: 0.4, hp: 1.8 }, 944935: { dash: 1 }, 45206: { grp: 5, boom: 100 }, 45257: { spd: 1.6, fly: 1 }, 45263: { spd: 2.2, kami: 60 }, 45341: { spd: 1.6 }, 45365: { dodge: 0.35 }, 45515: { fog: { pct: 0.5, fx: 10, cd: 22 } } };
     })();
   } catch (e) { }
 
@@ -2052,12 +2052,10 @@
   const ELITE_CHANCE = 0.10;
   const ELITE_K = 1 / 3;   // 一般戰局菁英出現機率的倍率（原本的 1/3；無限刷怪塔另外算，不受影響）
   const eliteChance = () => ELITE_K * (stageIdx <= 0 ? 0.04 : Math.min(0.24, 0.12 + 0.03 * (stageIdx - 1)));   // 多張圖的路線（例如 說話之島→洞窟1F→2F）：第一張圖菁英很少，從第二張圖開始變多，之後每張再多一點
-  const BOSSHP = { 30: 33000, 31: 38000, 32: 45000, 33: 52000, 35: 60000, 36: 70000, 812: 30000, 813: 100000, 4201: 15000, 4202: 30000, 4203: 60000, 4: 10000, 4001: 15000, 47: 15000, 48: 18000, 51: 24000, 25: 8500, 26: 9000, 27: 18000, 28: 20000, 4100: 15000, 53: 16000, 54: 18000, 55: 20000, 56: 24000 };   // 首領血量覆蓋表：地圖編號→血量
+  const BOSSHP = { 30: 33000, 31: 38000, 32: 45000, 33: 52000, 35: 60000, 36: 70000, 812: 30000, 813: 100000, 4201: 15000, 4202: 30000, 4203: 60000, 4: 10000, 4001: 15000, 47: 15000, 48: 18000, 51: 24000, 25: 8500, 26: 9000, 27: 18000, 28: 20000, 4100: 15000, 53: 16000, 54: 18000, 55: 20000, 56: 24000, 2601: 40000, 2602: 60000 };   // 首領血量覆蓋表：地圖編號→血量
   const BOSSK = 2;   // 一般關卡首領血量倍率（想再硬或再軟就改這個數字）
-  const MEASE = { 0: { bd: 0.5, bf: 8000 }, 1: { mh: 0.5, md: 0.5, bd: 0.6, bf: 12000 }, 4201: { mh: 0.75, md: 0.75 }, 4202: { mh: 0.8, md: 0.8, bd: 0.5 }, 810: { mh: 0.8, md: 0.8, bd: 0.6 }, 811: { bd: 0.65 }, 53: { mh: 0.5, md: 0.7 }, 30: { mh: 0.5, md: 0.6 }, 33: { mh: 0.5, md: 0.6 }, 2603: { bd: 0.7, rc: 4 } };   // V173 調弱前中期關卡（簡單與普通生效）
+  const MEASE = { 0: { bd: 0.5 }, 1: { mh: 0.5, md: 0.5, bd: 0.6 }, 4201: { mh: 0.75, md: 0.75 }, 4202: { mh: 0.8, md: 0.8, bd: 0.5 }, 810: { mh: 0.8, md: 0.8, bd: 0.6 }, 811: { bd: 0.65 }, 53: { mh: 0.5, md: 0.7 }, 30: { mh: 0.5, md: 0.6 }, 33: { mh: 0.5, md: 0.6 }, 2603: { bd: 0.7 } };   // V173 調弱前中期關卡（簡單與普通生效；首領改回固定血量，不再依 DPS 浮動）
   function mEase() { if (RUNDIFF > 1 || village) return null; const st = STAGES[stageIdx]; if (!st || st.endless || st.cash || st.timed) return null; return MEASE[st.mapId] || null; }
-  const BOSS_SEC = 54;
-  const BOSS_DMG_PCT = 0.08;
   function bossRampK() { return 1; }   // V180：移除王時間狂暴
   const DVHP_K = 0.2;   // 龍之谷地監 1F~6F 血量總調整（0.2＝原本的 20%；覺得還是太硬就調小、太軟就調大）
   const DV_EASE = 0.7;
@@ -2408,7 +2406,7 @@
         const a = 1 - b.t / 0.22;
         ctx.strokeStyle = 'rgba(' + glow + ',' + (0.55 * a) + ')'; ctx.lineWidth = 11; ctx.beginPath(); b.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
         ctx.strokeStyle = 'rgba(' + core + ',' + a + ')'; ctx.lineWidth = 3.5; ctx.beginPath(); b.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
-        ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1, 0.5); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 70); g.addColorStop(0, 'rgba(' + core + ',' + (0.85 * a) + ')'); g.addColorStop(1, 'rgba(' + glow + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1, 0.5); ctx.fillStyle = 'rgba(' + glow + ',' + (0.32 * a) + ')'; ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(' + core + ',' + (0.55 * a) + ')'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
       ctx.globalCompositeOperation = 'source-over';
       if (F.fl > 0.02) { ctx.fillStyle = 'rgba(' + core + ',' + (0.16 * F.fl) + ')'; ctx.fillRect(P.x - vw, P.y - vh, vw * 2, vh * 2); }
@@ -2562,7 +2560,7 @@
         ctx.restore();
       }
     }
-    if (RCB.fire > time) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + time * 1.6, x = P.x + Math.cos(a) * 120, y = P.y + Math.sin(a) * 120 / 1.7, r = 15 + 5 * Math.sin(time * 9 + i * 1.7), g = ctx.createRadialGradient(x, y - 6, 0, x, y - 6, r); g.addColorStop(0, 'rgba(255,225,120,.9)'); g.addColorStop(0.5, 'rgba(255,110,30,.55)'); g.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 6, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
+    if (RCB.fire > time) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + time * 1.6, x = P.x + Math.cos(a) * 120, y = P.y + Math.sin(a) * 120 / 1.7, r = 15 + 5 * Math.sin(time * 9 + i * 1.7); ctx.fillStyle = 'rgba(255,100,25,.42)'; ctx.beginPath(); ctx.arc(x, y - 6, r, 0, 6.283); ctx.fill(); ctx.fillStyle = 'rgba(255,220,110,.65)'; ctx.beginPath(); ctx.arc(x, y - 6, r * 0.48, 0, 6.283); ctx.fill(); } ctx.restore(); }
     if (RCB.vortex > time) { ctx.save(); ctx.translate(RCB.vx, RCB.vy); ctx.scale(1, 0.5); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { ctx.rotate(time * 3 + i * 1.57); ctx.strokeStyle = 'rgba(120,160,255,' + (0.5 - i * 0.08) + ')'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, 40 + i * 38, 0, 3.4); ctx.stroke(); } ctx.restore(); }
     if (RCB.inv > time) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(P.x, P.y - 24); const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 46); g.addColorStop(0, 'rgba(255,245,190,.15)'); g.addColorStop(0.8, 'rgba(255,230,140,' + (0.4 + 0.2 * Math.sin(time * 10)) + ')'); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 6.283); ctx.fill(); ctx.restore(); }
   }
@@ -2573,11 +2571,10 @@
       const dx = c.x - P.x, dy = c.y - P.y; if ((Math.abs(dx) > vw / 2 - 30 || Math.abs(dy) > vh / 2 - 30) && dP < fd) { fd = dP; far = c; }
       if (left < R.blink && Math.floor(c.t * 7) % 2 === 0) continue;
       const bob = Math.sin(c.t * 2.4 + c.ph) * 6, cy = c.y - 62 + bob, sx = Math.cos(c.t * 2.6 + c.ph), w = 42, h = 63, ww = Math.max(2, Math.abs(sx) * w);
-      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1, 0.45); const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 40); g.addColorStop(0, D.col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.5 + 0.25 * Math.sin(c.t * 5); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 40, 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1, 0.45); ctx.globalAlpha = 0.32 + 0.16 * Math.sin(c.t * 5); ctx.fillStyle = D.col; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 6.283); ctx.fill(); ctx.restore();
       const im = rcImg(sx >= 0 ? c.k : 'back');
-      ctx.save(); ctx.shadowColor = D.col; ctx.shadowBlur = 16;
       if (im.complete && im.naturalWidth) ctx.drawImage(im, c.x - ww / 2, cy - h / 2, ww, h); else { ctx.fillStyle = D.col; ctx.fillRect(c.x - ww / 2, cy - h / 2, ww, h); }
-      ctx.restore();
+      ctx.strokeStyle = D.col; ctx.lineWidth = 1.5; ctx.strokeRect(c.x - ww / 2, cy - h / 2, ww, h);
       ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
       ctx.font = 'bold 14px "Microsoft JhengHei","Noto Sans TC",sans-serif'; ctx.lineWidth = 4; ctx.fillStyle = D.col; ctx.strokeText(D.n, c.x, cy - h / 2 - 9); ctx.fillText(D.n, c.x, cy - h / 2 - 9);
       ctx.restore();
@@ -2689,12 +2686,7 @@
     if (elite) { const L = rollAffixes(elite); m.elite = elite; m.eAff = L; let hk = 1, dk = 1, sk = 1; L.forEach((e, i) => { const w = i ? 0.7 : 1; if (e.hp) hk += (e.hp - 1) * w; if (e.dmg) dk += (e.dmg - 1) * w; if (e.spd) sk *= 1 + (e.spd - 1) * w; }); m.hp *= hk; m.dmgK *= dk; m.speed *= sk; if (L.length > 1) m.eStar = L.length - 1; }
     if (!isBoss && !curEndless()) { const gk = monGrow(); if (gk > 1) { m.hp *= gk; m.dmgK *= monGrowD(); m.speed *= 1 + 0.05 * monStep(); } }   // 戰局每過 1 分 30 秒，新出的怪物血量 +30%、傷害 +18%、移動速度 +5%（最多 5 階）
     { const ls = lvScale(); if (ls.s > 0) { m.hp *= ls.h; m.dmgK *= ls.d; if (ls.s >= 5 && _lsMsg !== stageIdx) { _lsMsg = stageIdx; addChat('怪物感受到你的強大：依你的戰局等級（Lv.' + level + '），這張圖的怪物血量 ×' + ls.h.toFixed(1) + '、傷害 ×' + ls.d.toFixed(1) + '（會隨等級再增加）', 'warn'); } } }   // 戰局等級壓制
-    if (isBoss && !curEndless()) {
-      m.bt = time; const db = diffBoss();
-      if (def.id === 71014) { m.hp = Math.round(m.hp * 11 * db); m.dmgK *= 16 * db; }
-      else if (def.id === 45683) { const dps = Math.max(0, (typeof dpsShow === 'function' ? dpsShow() : 0) || 0); m.hp = Math.round(db * Math.max(30000, Math.min(6e7, dps * BOSS_SEC)) * 11); m.hpAdaptive = 1; const base = m.dB + m.dL * 0.5; if (base > 0 && P && P.maxhp) m.dmgK = Math.max(m.dmgK, (P.maxhp * BOSS_DMG_PCT) / base); m.dmgK *= 16 * db; }
-      else { const dps = Math.max(0, (typeof dpsShow === 'function' ? dpsShow() : 0) || 0), _me = mEase(); m.hp = Math.round(db * Math.max((_me && _me.bf) || 30000, Math.min(6e7, dps * BOSS_SEC))); m.hpAdaptive = 1; const base = m.dB + m.dL * 0.5; if (base > 0 && P && P.maxhp) m.dmgK = Math.max(m.dmgK, (P.maxhp * BOSS_DMG_PCT) / base); if (db !== 1) m.dmgK *= db; if (_me) { if (_me.bd) m.dmgK *= _me.bd; if (_me.rc) m.rcap = _me.rc; } }
-    }
+    if (isBoss && !curEndless()) { m.bt = time; const db = diffBoss(), _me = mEase(); if (db !== 1) { m.hp = Math.round(m.hp * db); m.dmgK *= db; } if (_me && _me.bd) m.dmgK *= _me.bd; }
     { const ps = partyMonScale(); if (ps.n > 0) { m.hp = Math.round(m.hp * ps.hp); m.dmgK *= ps.dmg; } }
     m.maxhp = m.hp;
     if (BLINKER[def.id]) m.far = Math.random() < 0.5;   // 思克巴／女皇：一半遠距離放吸血鬼之吻，一半瞬移進場近戰
