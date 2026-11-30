@@ -401,12 +401,12 @@
     '9405', '9408', '9412', '9415', '9636', '9639', '10257', '10718', '10721', '10724', '10727', '10730', '10733',
     '10736', '10739', '11112', '11317', '12575', '14537', '21215', '21217', '21219', '21222', '21225', '21231',
     '21234', '21237', '21240', '21243', '21247', '21250', '21254', '21258', '21262', '21266', '21269', '21273',
-    // 火龍窟／歐瑞怪物與影子圖檔（63 組走 GitHub 圖床，減少單機版與輕量版 ZIP 檔案數）
-    '10884', '10891', '1162', '1180', '1185', '1318', '1321', '1479', '1525', '1538', '1571', '1576', '1578',
-    '1666', '1763', '1770', '1771', '1773', '1780', '1782', '1791', '1820', '1828', '1829', '1832', '1833',
-    '1841', '1843', '1844', '1845', '2064', '2086', '2112', '2118', '2134', '2137', '2150', '2158', '4095',
-    '4482', '4484', '4488', '4556', '4910', '4915', '4935', '4937', '5083', '5087', '5091', '5112', '5129',
-    '6558', '6560', '6566', '6581', '6632', '6634', '6636', '6638', '6778', '7335', '7362'
+    // 火龍窟／歐瑞怪物與影子圖檔（100 組走 GitHub 圖床，減少單機版與輕量版 ZIP 檔案數）
+    '10884', '10891', '10892', '1162', '1163', '1180', '1181', '1185', '1318', '1321', '1479', '1480', '1525', '1538', '1539', '1571', '1576', '1578', '1579',
+    '1666', '1667', '1763', '1770', '1771', '1773', '1780', '1782', '1791', '1820', '1828', '1829', '1832', '1833',
+    '1841', '1843', '1844', '1845', '2064', '2065', '2086', '2087', '2112', '2113', '2118', '2134', '2135', '2137', '2138', '2150', '2151', '2158', '2159', '4095',
+    '4482', '4483', '4484', '4485', '4488', '4489', '4556', '4557', '4910', '4911', '4915', '4916', '4935', '4936', '4937', '4938', '5083', '5084', '5087', '5088', '5091', '5092', '5112', '5113', '5129', '5130',
+    '6558', '6559', '6560', '6561', '6566', '6567', '6581', '6582', '6632', '6633', '6634', '6635', '6636', '6637', '6638', '6639', '6778', '7335', '7336', '7362', '7363'
   ]);
   const EMPTY_SHADOW_IDS = new Set([
     '1151', '1185', '1203', '1205', '1577', '1598', '1611', '2148', '2418', '2444', '2490',
@@ -453,7 +453,7 @@
     const bar = document.getElementById('barfill'), txt = document.getElementById('loadtxt');
     let total = list.length + 1;
     const upd = () => { bar.style.width = (done / Math.max(1, total) * 100) + '%'; txt.textContent = done + ' / ' + total; };
-    const one = (src, store, gf) => new Promise(res => { const im = new Image(); let fin = false; const end = () => { if (fin) return; fin = true; done++; upd(); res(); }; im.onload = end; im.onerror = () => { if (im._fw) return; end(); }; if (gf) sprLoad(im, gf[0], gf[1]); else { watchImgMiss(im, src, { source: 'preload' }); im.src = src; } store(im); });
+    const one = (src, store, gf) => new Promise(res => { const im = new Image(); let fin = false, tm = 0; const end = () => { if (fin) return; fin = true; clearTimeout(tm); done++; upd(); res(); }; tm = setTimeout(end, 4500); im.onload = end; im.onerror = () => { if (im._fw) return; end(); }; if (gf) sprLoad(im, gf[0], gf[1]); else { watchImgMiss(im, src, { source: 'preload' }); im.src = src; } store(im); });
     const jobs = [() => one('assets/ground.png', im => { imgs.ground = im; })];
     if (HAVE_ART) {
       const gx0 = initMapId === 4100 ? VILL.spawn[0] : START_GX, gy0 = initMapId === 4100 ? VILL.spawn[1] : START_GY;
@@ -473,9 +473,13 @@
     for (const [g, f] of list) jobs.push(() => one('', im => { imgs[key(g, f)] = im; }, [g, f]));
     let i = 0;
     return new Promise(res => {
-      let active = 0;
+      let active = 0, settled = false;
+      const finish = () => { if (settled) return; settled = true; res(); };
+      const guard = setTimeout(finish, 8000);
       const pump = () => {
-        while (active < 24 && i < jobs.length) { active++; jobs[i++]().then(() => { active--; if (i >= jobs.length && active === 0) res(); else pump(); }); }
+        if (settled) return;
+        if (jobs.length === 0) { clearTimeout(guard); finish(); return; }
+        while (active < 24 && i < jobs.length) { active++; jobs[i++]().catch(() => { }).then(() => { active--; if (i >= jobs.length && active === 0) { clearTimeout(guard); finish(); } else pump(); }); }
       };
       pump();
     });
@@ -3875,7 +3879,9 @@ function hv(m,dt,d){
   function update(dt) {
     time += dt;
     if (P.openPick && !village && running && !paused) { const lv = document.getElementById('lvl'); if (!lv || lv.classList.contains('hidden')) { P.openPick = 0; mageStartPick(); } }   // 【V050】法師戰局開場三選一
-    if (!village && __OBOX) { for (const m of mons) { m.inv = (!m.dead && !obox(m.x, m.y)) ? 1 : 0; m._invHp = m.inv ? m.hp : null; } }
+    const __OBOX = (!village) && OBX.has(AMAP());
+    if (__OBOX) { for (const m of mons) { if (m.dead) { m.inv = false; m._invHp = null; continue; } m.inv = !walkable(m.x, m.y) || !!m.flyS; m._invHp = m.inv ? m.hp : null; } }
+    else { for (const m of mons) m.inv = !!m.flyS; }
     if (!village) wpnLeech(dt);
     updateBursts(dt); updateArcs(dt); meteorTick(dt); chestQueueTick();
     if (village) {
@@ -11775,7 +11781,7 @@ function hv(m,dt,d){
     drawAct(pl.gfx, pl.shadow, act, performance.now(), true, dir, 28, 78); ctx.restore();
     c2.clearRect(0, 0, 100, 100); c2.drawImage(cv, 0, 0, 100, 100, 0, 0, 100, 100);
   };
-  loadAll().then(() => {
+  loadAll().catch(e => { try { console.error('[loadAll]', e); } catch (_) { } }).then(() => {
     document.getElementById('loading').classList.add('hidden');
     if (window.__lgShow) window.__lgShow(); else document.getElementById('start').classList.remove('hidden');
     requestAnimationFrame(loop);
