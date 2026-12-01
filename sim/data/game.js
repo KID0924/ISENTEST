@@ -14,6 +14,13 @@
   const gmmOn = () => !!GMM.on && (!ONLINE || !!(window.CLOUD && CLOUD.gm));
   //   // ETC_MULT：藥水／卷軸等一般道具掉落倍率（太多了，砍到 1/4）；   // EQ_MULT：武器防具掉落倍率（原機率太高，背包被塞爆）
   const GH_ASSETS = 'https://kid0924.github.io/ISENTEST/assets/';
+  const ICF = i => ({ 40737: '40737c', 41244: '41244c', 49099: '49099c', 40418: '40418c' })[i] || i;
+  if (window.GRD && !GRD[20023]) GRD[20023] = 18;
+  const MADDG = { 1603: 1, 1644: 1, 1646: 1, 1820: 1 };
+  const OBX = new Set([72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 360, 2601, 2602, 2603, 2701, 2702]);
+  const CROPSET = new Set([72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 360, 2601, 2602, 2603, 2701, 2702]);
+  const FRAMES = { 2601: { t: 0, a: 15572.6, b: 6127.5, c: 1361.3, d: 1211.4 }, 2602: { t: 0, a: 10240.0, b: 7847.2, c: 1751.5, d: 1514.9 }, 2603: { t: 0, a: 11844.1, b: 4841.3, c: 2083.9, d: 705.6 } };
+  const AMAP = () => (!village && curMapId === 0) ? 2700 : curMapId;
   const HPORB = new Image(); HPORB.src = GH_ASSETS + 'old/hporb.png';
   const XPGEM = new Image(); XPGEM.src = GH_ASSETS + 'old/xpgem.png';
   //           // 掉寶倍率（1=照資料庫原本機率）
@@ -252,7 +259,9 @@
     const u = (x - MOX - 24) / 24, v = (y - MOY - 12) / 12;
     const gx = Math.round((u - v) / 2), gy = Math.round((u + v) / 2);
     if (!village && chunkSet) { const i = Math.floor(x / MCH), j = Math.floor(y / MCH), k = i + '_' + j; if (!chunkSet.has(k + '.webp')) return false; const m = VOIDM[k]; if (m) { if (m[(((y - j * MCH) * 128 / MCH) | 0) * 128 + (((x - i * MCH) * 128 / MCH) | 0)]) return false; } else chunkAt(i, j); }   // 所有戰鬥地圖：沒有地圖圖片的地方（整塊沒圖、或圖片裡透明＝畫面上全黑）不能走、不會刷怪（以前只有龍之谷地監有這條）
-    if (!village && ((curMapId >= 4201 && curMapId <= 4203) || curMapId === 4301)) { const bx = STAGES[stageIdx] && STAGES[stageIdx].box; if (bx) { const wx = gx + 33024, wy = gy + 32064; if (wx < bx[0] || wx > bx[1] || wy < bx[2] || wy > bx[3]) return false; return true; } }   // 龍之谷三關：只能在各自的區域裡走；區域內樹木、石頭、落差地都不擋（跟地監一樣，只有外框不能走）   // 妖精森林（4301）也一樣：只能在森林這一塊走
+    if (!village && CROPSET.has(AMAP())) { const _i = Math.floor(x / MCH), _j = Math.floor(y / MCH); if (chunkSet && !chunkSet.has(_i + '_' + _j + '.webp')) return false; return true; }
+    if (!village && FRAMES[AMAP()]) { var _f = FRAMES[AMAP()]; if (_f.t === 1) { var _dx = x - _f.a, _dy = y - _f.b, _su = (_dx / 2 + _dy) / (2 * _f.c), _sv = (_dx / 2 - _dy) / (2 * _f.d); return _su >= -1 && _su <= 1 && _sv >= -1 && _sv <= 1; } var _px = (x - _f.a) / _f.c, _py = (y - _f.b) / _f.d; return _px * _px + _py * _py <= 1; }
+    if (!village && ((curMapId >= 4201 && curMapId <= 4203) || curMapId === 4301 || curMapId === 2601 || curMapId === 2602 || curMapId === 2603)) { const bx = STAGES[stageIdx] && STAGES[stageIdx].box; if (bx) { const wx = gx + 33024, wy = gy + 32064; if (wx < bx[0] || wx > bx[1] || wy < bx[2] || wy > bx[3]) return false; return true; } }   // 龍之谷三關／火龍窟／妖精森林：只能在各自的區域裡走
     if (!WALK) return curMapId !== 52 || (gx >= 0 && gy >= 0 && gx < 128 && gy < 128);
     if (gx < 0 || gy < 0 || gx >= MCELLS || gy >= MCELLS) return false;
     if ((curMapId === 1 || curMapId === 2 || (curMapId >= 53 && curMapId <= 56)) && WBOX) return gx >= WBOX[0] && gx <= WBOX[1] && gy >= WBOX[2] && gy <= WBOX[3];   // 冒險洞窟 1F/2F、奇岩地監 1F~4F：整張地圖都能走（只有外圍黑框不能走）
@@ -391,10 +400,16 @@
     '8540', '8550', '8651', '8654', '8657', '8742', '8752', '9378', '9382', '9386', '9389', '9392', '9396', '9399',
     '9405', '9408', '9412', '9415', '9636', '9639', '10257', '10718', '10721', '10724', '10727', '10730', '10733',
     '10736', '10739', '11112', '11317', '12575', '14537', '21215', '21217', '21219', '21222', '21225', '21231',
-    '21234', '21237', '21240', '21243', '21247', '21250', '21254', '21258', '21262', '21266', '21269', '21273'
+    '21234', '21237', '21240', '21243', '21247', '21250', '21254', '21258', '21262', '21266', '21269', '21273',
+    // 火龍窟／歐瑞怪物與影子圖檔（100 組走 GitHub 圖床，減少單機版與輕量版 ZIP 檔案數）
+    '10884', '10891', '10892', '1162', '1163', '1180', '1181', '1185', '1318', '1321', '1479', '1480', '1525', '1538', '1539', '1571', '1576', '1578', '1579',
+    '1666', '1667', '1763', '1770', '1771', '1773', '1780', '1782', '1791', '1820', '1828', '1829', '1832', '1833',
+    '1841', '1843', '1844', '1845', '2064', '2065', '2086', '2087', '2112', '2113', '2118', '2134', '2135', '2137', '2138', '2150', '2151', '2158', '2159', '4095',
+    '4482', '4483', '4484', '4485', '4488', '4489', '4556', '4557', '4910', '4911', '4915', '4916', '4935', '4936', '4937', '4938', '5083', '5084', '5087', '5088', '5091', '5092', '5112', '5113', '5129', '5130',
+    '6558', '6559', '6560', '6561', '6566', '6567', '6581', '6582', '6632', '6633', '6634', '6635', '6636', '6637', '6638', '6639', '6778', '7335', '7336', '7362', '7363'
   ]);
   const EMPTY_SHADOW_IDS = new Set([
-    '1151', '1185', '1203', '1205', '1598', '1611', '1763', '2148', '2418', '2444', '2490',
+    '1151', '1185', '1203', '1205', '1577', '1598', '1611', '2148', '2418', '2444', '2490',
     '2534', '3913', '3915', '3917', '3919', '3921', '3923', '3927', '3929', '3931'
   ]);
   function isSkippedShadow(g) {
@@ -438,7 +453,7 @@
     const bar = document.getElementById('barfill'), txt = document.getElementById('loadtxt');
     let total = list.length + 1;
     const upd = () => { bar.style.width = (done / Math.max(1, total) * 100) + '%'; txt.textContent = done + ' / ' + total; };
-    const one = (src, store, gf) => new Promise(res => { const im = new Image(); let fin = false; const end = () => { if (fin) return; fin = true; done++; upd(); res(); }; im.onload = end; im.onerror = () => { if (im._fw) return; end(); }; if (gf) sprLoad(im, gf[0], gf[1]); else { watchImgMiss(im, src, { source: 'preload' }); im.src = src; } store(im); });
+    const one = (src, store, gf) => new Promise(res => { const im = new Image(); let fin = false, tm = 0; const end = () => { if (fin) return; fin = true; clearTimeout(tm); done++; upd(); res(); }; tm = setTimeout(end, 4500); im.onload = end; im.onerror = () => { if (im._fw) return; end(); }; if (gf) sprLoad(im, gf[0], gf[1]); else { watchImgMiss(im, src, { source: 'preload' }); im.src = src; } store(im); });
     const jobs = [() => one('assets/ground.png', im => { imgs.ground = im; })];
     if (HAVE_ART) {
       const gx0 = initMapId === 4100 ? VILL.spawn[0] : START_GX, gy0 = initMapId === 4100 ? VILL.spawn[1] : START_GY;
@@ -458,9 +473,13 @@
     for (const [g, f] of list) jobs.push(() => one('', im => { imgs[key(g, f)] = im; }, [g, f]));
     let i = 0;
     return new Promise(res => {
-      let active = 0;
+      let active = 0, settled = false;
+      const finish = () => { if (settled) return; settled = true; res(); };
+      const guard = setTimeout(finish, 8000);
       const pump = () => {
-        while (active < 24 && i < jobs.length) { active++; jobs[i++]().then(() => { active--; if (i >= jobs.length && active === 0) res(); else pump(); }); }
+        if (settled) return;
+        if (jobs.length === 0) { clearTimeout(guard); finish(); return; }
+        while (active < 24 && i < jobs.length) { active++; jobs[i++]().catch(() => { }).then(() => { active--; if (i >= jobs.length && active === 0) { clearTimeout(guard); finish(); } else pump(); }); }
       };
       pump();
     });
@@ -884,8 +903,10 @@
     village = !!vill; setMap(0); P = {
       x: HAVE_MAP ? (START_GX + START_GY) * 24 + MOX + 24 : 0, y: HAVE_MAP ? (START_GY - START_GX) * 12 + MOY + 12 : 0, hp: 100, maxhp: 100, mp: 40, maxmp: 40, skCd: 0, dir: 5,
       orig: STAT.orig(2, { str: 0, dex: 0, con: 0, wis: 0, int: 0 }), baseHp: 100, baseMp: 40, baseMpr: 2.2, baseSpeed: 125, speed: 125, mpRegen: 2.2, dmgMul: 1, rate: 1.5, arrows: 1, pierce: 0, magnet: 60, range: 380,
-      dx: { expMul: 1, spd: 1, eva: 0, dmgR: [], drR: [], skills: [], hpTR: 0, mpTR: 0 }, doll: null, dollE: null, fireT: 0, animT: 0, state: 'idle', stT: 0, invul: 0, ups: {}, buffs: {}, cd: {}, known: {}, qs: new Array(8).fill(null), st: null, hasteMul: 1, mcd: {}, accT: 3, healT: 0, castMul: 1
+      dx: { expMul: 1, spd: 1, eva: 0, dmgR: [], drR: [], skills: [], hpTR: 0, mpTR: 0 }, doll: null, dollE: null, fireT: 0, animT: 0, state: 'idle', stT: 0, invul: 0, ups: {}, buffs: {}, cd: {}, known: {}, qs: new Array(8).fill(null), st: null, hasteMul: 1, mcd: {}, accT: 3, healT: 0, castMul: 1, hideT: 0, rerolled: 0
     };
+    try { rcReset(1); } catch (e) { }
+    if (typeof ORFOG !== 'undefined') ORFOG = null;
     mons = []; hidMons = []; arrows = []; mproj = []; PROAM = []; BLIZ = []; SPIR = []; SPPROJ = []; HZ = []; window.__wallz = 0; eprojs = []; sarrows = []; fxs = []; gems = []; gitems = []; pops = []; lootLog = []; sessionLoot = {};
     try { if (window.__l1sOnRunReset) window.__l1sOnRunReset(!!vill); } catch (e) {}
     loadVill(); loadBest(); if (cardSel) { cardSel = 0; saveVill(); try { localStorage.setItem(ckey('l1s_csel'), '0'); } catch (e) { } }   // 變身圖鑑已移除：舊存檔裡選的卡片外觀一律取消，回到玩家本來的樣子
@@ -918,6 +939,35 @@
       DATA.monsters.push(d); if (typeof AUDIO_MON !== 'undefined' && AUDIO_MON[45478]) AUDIO_MON[71020] = AUDIO_MON[45478]; return d;
     } catch (e) { return null; }
   })();
+  // ---- V154 歐瑞/火龍窟 怪物衍生（雪怪/狂風的夏斯奇）、影子/音效/地圖音樂與原版動作表 ----
+  try {
+    (function () {
+      const f = id => DATA.monsters.find(m => m.id === id), c = (src, o) => { const b = f(src); if (b && !f(o.id)) DATA.monsters.push(Object.assign(JSON.parse(JSON.stringify(b)), o)); };
+      const t = f(942086); c(942134, { id: 942135, name: '雪壁的雪怪', lvl: 43, hp: t ? t.hp : 400 });
+      c(950891, { id: 950778, name: '狂風的夏斯奇', lvl: 62, hp: 18000, gfx: 6778, shadow: null, acts: { "walk": { "name": "walk", "seq": [[0, 0, 4, false], [0, 1, 4, false], [0, 2, 4, false], [0, 3, 4, false], [0, 4, 4, false], [0, 5, 4, false], [0, 6, 4, false], [0, 7, 4, false], [0, 8, 4, false], [0, 9, 4, false], [0, 10, 4, false], [0, 11, 4, false]] }, "attack": { "name": "attack", "seq": [[16, 0, 5, false], [16, 1, 5, false], [16, 2, 5, false], [16, 3, 5, false], [16, 4, 5, false], [16, 5, 5, false], [16, 6, 5, false], [16, 7, 5, false], [16, 8, 5, false]] }, "damage": { "name": "damage", "seq": [[32, 0, 4, false], [32, 1, 4, false]] }, "death": { "name": "death", "seq": [[40, 0, 6, false], [40, 1, 6, false], [40, 2, 6, false], [40, 3, 6, false], [40, 4, 6, false], [40, 5, 6, false], [40, 6, 6, false], [40, 7, 6, false], [40, 8, 6, false], [40, 9, 6, false], [40, 10, 6, false], [40, 11, 6, false], [40, 12, 6, false], [40, 13, 6, false], [40, 14, 6, false]] } } });
+    })();
+  } catch (e) { }
+  try {
+    (function () {
+      const SH = { "941162": 1163, "941020": 1021, "947335": 7336, "947362": 7363, "945083": 5084, "945129": 5130, "945091": 5092, "945087": 5088, "942086": 2087, "942158": 2159, "942135": 2135, "944915": 4916, "942147": 2148, "942150": 2151, "943150": 2151, "942112": 2113, "942137": 2138, "944937": 4938, "945112": 5113, "944935": 4936, "944482": 4483, "944484": 4485, "944488": 4489, "944556": 4557, "941538": 1539, "941479": 1480, "944910": 4911, "941578": 1579, "944095": 1577, "946636": 6637, "946634": 6635, "946632": 6633, "946638": 6639, "942064": 2065, "942134": 2135, "946558": 6559, "946560": 6561, "45284": 1771, "45291": 1833, "45257": 1845, "45203": 1667, "45263": 1829, "45359": 1843, "45341": 1782, "950891": 10891, "941180": 1180, "946566": 6567, "946581": 6582, "45365": 1763 };
+      const AU = { "941162": { "attack": [290], "skill": [290], "damage": [291], "death": [293] }, "941020": { "attack": [189], "skill": [190], "damage": [195], "death": [191] }, "945083": { "death": [3462] }, "945129": { "death": [3472] }, "945091": { "death": [3479] }, "945087": { "death": [3467] }, "942086": { "attack": [744], "skill": [745], "damage": [746], "death": [747] }, "942158": { "attack": [725], "skill": [726], "damage": [727], "death": [730] }, "942135": { "attack": [752], "skill": [753], "damage": [754, 762], "death": [755] }, "941525": { "attack": [721], "skill": [722], "damage": [723], "death": [724] }, "944915": { "death": [4180] }, "942147": { "attack": [768], "skill": [769], "damage": [770, 771], "death": [772] }, "942150": { "attack": [698], "skill": [699], "damage": [700], "death": [720] }, "943150": { "attack": [698], "skill": [699], "damage": [700], "death": [720] }, "942112": { "attack": [694], "skill": [695], "damage": [697], "death": [696] }, "942137": { "attack": [690], "skill": [691], "damage": [692], "death": [693] }, "944937": { "death": [4210] }, "945112": { "death": [4295] }, "944935": { "death": [4199] }, "944482": { "damage": [704], "death": [1660] }, "944484": { "attack": [1649], "skill": [1650], "damage": [704], "death": [1651] }, "944488": { "damage": [704], "death": [1661] }, "944556": { "death": [3347] }, "941538": { "death": [3289] }, "941479": { "attack": [734], "damage": [735], "death": [737] }, "944910": { "death": [4159] }, "941578": { "attack": [731], "damage": [732], "death": [733] }, "943364": { "attack": [1083], "skill": [1084], "damage": [953], "death": [1085] }, "941571": { "attack": [524], "skill": [525], "damage": [499], "death": [527] }, "944095": { "attack": [763], "skill": [764], "damage": [765], "death": [767] }, "946636": { "attack": [248], "skill": [255], "damage": [70], "death": [71] }, "946634": { "attack": [290], "skill": [290], "damage": [291], "death": [293] }, "946632": { "attack": [745], "skill": [744], "damage": [746], "death": [747] }, "946638": { "death": [4138] }, "942064": { "attack": [748], "skill": [749], "damage": [750], "death": [751] }, "942134": { "attack": [752], "skill": [753], "damage": [754, 762], "death": [755] }, "941318": { "attack": [497], "skill": [498], "damage": [499], "death": [507] }, "941321": { "attack": [497], "skill": [498], "damage": [499], "death": [507] }, "942118": { "attack": [740], "skill": [739], "damage": [741], "death": [743] }, "45284": { "attack": [664], "skill": [675], "damage": [676, 677], "death": [667] }, "45291": { "attack": [665], "skill": [664], "damage": [676, 677], "death": [667] }, "45206": { "damage": [682], "death": [663] }, "45257": { "attack": [659], "skill": [660], "damage": [625], "death": [661] }, "45203": { "attack": [631], "skill": [632], "damage": [635], "death": [634] }, "45263": { "skill": [652], "damage": [653], "death": [654] }, "45359": { "skill": [649], "damage": [650], "death": [651] }, "45341": { "skill": [644, 645], "damage": [646], "death": [647] }, "950778": { "attack": [690], "skill": [691], "death": [693] }, "941180": { "attack": [422], "skill": [423, 422], "damage": [427, 428], "death": [424] }, "946566": { "death": [4614] }, "946581": { "death": [4603] }, "45365": { "attack": [640], "skill": [641, 640], "damage": [642], "death": [643] }, "45515": { "skill": [636], "damage": [638], "death": [639] }, "45617": { "attack": [655], "skill": [656], "damage": [678], "death": [658] } };
+      if (typeof AUDIO_MUSIC !== 'undefined' && AUDIO_MUSIC.map) { const MU = { 360: [20], 2701: [20], 2702: [20], 75: [68, 69], 76: [68, 69], 77: [68, 69], 78: [68, 69], 79: [68, 69], 80: [68, 69], 81: [68, 69], 82: [68, 69], 72: [63, 64], 73: [63, 64], 74: [63, 64], 2601: [19], 2602: [19], 2603: [19] }; for (const k in MU) if (!AUDIO_MUSIC.map[k]) AUDIO_MUSIC.map[k] = MU[k]; }
+      for (const m of DATA.monsters) { if (SH[m.id] && !m.shadow) m.shadow = SH[m.id]; if (AU[m.id] && typeof AUDIO_MON !== 'undefined' && !AUDIO_MON[m.id]) AUDIO_MON[m.id] = AU[m.id]; }
+    })();
+  } catch (e) { }
+  try {
+    (function () {
+      const A = window.__ORACTS; if (!A) return; const IDS = new Set([45203, 45206, 45257, 45263, 45284, 45291, 45341, 45359, 45365, 45515, 45617, 941020, 941162, 941180, 941318, 941321, 941479, 941525, 941538, 941571, 941578, 942064, 942086, 942112, 942118, 942134, 942135, 942137, 942147, 942150, 942158, 943150, 943364, 944095, 944482, 944484, 944488, 944556, 944910, 944915, 944935, 944937, 945083, 945087, 945091, 945112, 945129, 946558, 946560, 946566, 946581, 946632, 946634, 946636, 946638, 947335, 947362, 950778, 950891]);
+      for (const m of DATA.monsters) {
+        if (!IDS.has(m.id)) continue; const a = A[m.gfx]; if (!a || !META[m.gfx]) continue;
+        const c = JSON.parse(JSON.stringify(a)), old = m.acts || {}, n = {};
+        const good = q => { for (const f of q.seq) for (let d = 0; d < 8; d++) { const mm = META[m.gfx][f[0] + d]; if (!mm || f[1] >= mm.frames) return false; } return q.seq.length > 0; };
+        for (const k in c) { if (good(c[k])) n[k] = c[k]; else if (old[k]) n[k] = old[k]; }
+        for (const k of ['walk', 'attack', 'damage', 'death', 'idle']) if (!n[k] && old[k]) n[k] = old[k];
+        if (n.walk && n.death) m.acts = n;
+      }
+    })();
+  } catch (e) { }
   const GL_POOL_D = ['夏洛伯', '骷髏斧手', '骷髏弓箭手', '楊果里恩', '骷髏槍兵', '食屍鬼', '長者', '食人妖精'];
   const STAGES = [
     { mapId: 0, name: '說話之島', sub: '探索並生存下去', len: 360, boss: BOSS, eliteBase: '夏洛伯', pool: () => MON },   // 黑騎士隊長回來了：420 秒後登場，打倒他過關
@@ -974,11 +1024,29 @@
     { mapId: 65, name: '法利昂棲息地', sub: '水龍沉睡的洞窟', len: 1, last: true, nopool: 1, boss: BX(45683), spawn: [32767, 32850], pool: () => [] },
     { mapId: 252, name: '封閉的海音地監（活動）', sub: '被封印的地監，變形怪四處遊蕩', len: 360, last: true, eliteBase: '變形怪', boss: BX(81238), spawn: [32607, 32925], pool: () => byIds([45803, 45804, 45805, 45807, 45808, 45809, 45817, 45826, 45806]) },
     { mapId: 253, name: '封閉的伊娃王國（活動）', sub: '水底世界的異變生物', len: 360, last: true, eliteBase: '奎斯坦修', boss: BX(45732), spawn: [32803, 32900], pool: () => byIds([45810, 45811, 45812, 45813, 45816, 45818, 45819, 45822, 45823]) },
-    { mapId: 254, name: '封閉的海音地監（活動）2', sub: '異變的怪物成群出沒', len: 360, last: true, eliteBase: '異變蜥蜴人', boss: BX(105060), spawn: [32673, 32866], pool: () => byIds([45814, 45815, 45820, 45821, 45824, 45874, 45825, 45827]) }
+    { mapId: 254, name: '封閉的海音地監（活動）2', sub: '異變的怪物成群出沒', len: 360, last: true, eliteBase: '異變蜥蜴人', boss: BX(105060), spawn: [32673, 32866], pool: () => byIds([45814, 45815, 45820, 45821, 45824, 45874, 45825, 45827]) },
+    { mapId: 2601, name: '火龍窟 外層', sub: '歐瑞近郊的火龍洞窟入口', len: 360, eliteBase: '火焰戰士', boss: BX(45365), hl: 1, box: [0, 999999, 0, 999999], spawn: [256, 256], pool: () => byNamesX(['火焰戰士', '火焰弓箭手', '龍蠅', '火蜥蜴', '火炎蛋']) },
+    { mapId: 2602, name: '火龍窟 中段', sub: '岩漿邊緣，火鳳凰盤旋天際', len: 360, eliteBase: '烈炎獸', boss: BX(45515), hl: 1, box: [0, 999999, 0, 999999], spawn: [256, 256], pool: () => byNamesX(['爆彈花', '烈炎獸', '阿西塔基奧', '火蜥蜴']) },
+    { mapId: 2603, name: '火龍窟 內層', sub: '深處熔岩核心，不死鳥的巢', len: 360, last: true, eliteBase: '烈炎獸', boss: BX(45617), hl: 1, box: [0, 999999, 0, 999999], spawn: [256, 256], pool: () => byNamesX(['烈炎獸', '阿西塔基奧', '爆彈花', '火炎蛋']) },
+    { mapId: 360, name: '歐瑞村莊', sub: '歐瑞商店村外圍', len: 360, eliteBase: '歐瑞歐吉', or: 1, box: [0, 999999, 0, 999999], spawn: [289, 282], pool: () => byNamesX(["歐瑞歐吉", "歐瑞歐熊", "波若斯妖魔戰士", "波若斯妖魔斧頭兵", "波若斯妖魔弓箭手", "波若斯妖魔魔法師"]) },
+    { mapId: 2701, name: '歐瑞週邊', sub: '侏儒與雪壁的狩獵場', len: 360, eliteBase: '侏儒戰士', boss: BX(950891), or: 1, box: [0, 999999, 0, 999999], spawn: [408, 347], pool: () => byNamesX(["侏儒戰士", "侏儒咒術師", "侏儒劍士", "侏儒槍兵", "侏儒斧頭兵", "侏儒弓手", "雪壁的冰原老虎", "雪壁的雪怪", "雪壁的冰人", "冰人", "冰石高崙", "鋼鐵高崙"]) },
+    { mapId: 2702, name: '艾爾摩激戰地', sub: '不死大軍的戰場', len: 360, eliteBase: '暗黑的殭屍', boss: BX(950778), or: 1, box: [0, 999999, 0, 999999], spawn: [266, 283], pool: () => byNamesX(["暗黑的殭屍", "艾爾摩士兵", "艾爾摩法師", "艾爾摩將軍", "暗黑的艾爾摩將軍", "暗黑的艾爾摩魔法師", "波若斯妖魔戰士", "波若斯妖魔斧頭兵", "波若斯妖魔弓箭手", "波若斯妖魔魔法師", "暗黑的艾爾摩兵士"]) },
+    { mapId: 75, name: '象牙塔 1F', sub: '魔法師的進修聖地', len: 360, eliteBase: '紙人', or: 1, box: [0, 999999, 0, 999999], spawn: [65, 57], pool: () => byNamesX(["紙人", "侏儒戰士", "侏儒咒術師", "侏儒劍士", "侏儒槍兵", "侏儒斧頭兵", "侏儒弓手"]) },
+    { mapId: 76, name: '象牙塔 2F', sub: '魔法書與精靈水晶', len: 360, eliteBase: '紙人', or: 1, box: [0, 999999, 0, 999999], spawn: [66, 58], pool: () => byNamesX(["紙人", "雪壁的冰原老虎", "雪壁的冰人", "雪壁的雪怪", "冰石高崙", "冰人", "鋼鐵高崙"]) },
+    { mapId: 77, name: '象牙塔 3F', sub: '通往炎魔陣營', len: 360, eliteBase: '紙人', or: 1, box: [0, 999999, 0, 999999], spawn: [66, 58], pool: () => byNamesX(["紙人", "雪壁的冰原老虎", "雪壁的冰人", "雪壁的雪怪", "冰石高崙", "冰人", "鋼鐵高崙"]) },
+    { mapId: 78, name: '象牙塔 4F', sub: '無生物研究室', len: 360, eliteBase: '密密', or: 1, box: [0, 999999, 0, 999999], spawn: [75, 64], pool: () => byNamesX(["密密", "紙人", "活鎧甲", "鋼鐵高崙", "石頭高崙", "波若斯妖魔弓箭手", "波若斯妖魔魔法師"]) },
+    { mapId: 79, name: '象牙塔 5F', sub: '黑魔法研究室', len: 360, eliteBase: '活鎧甲', or: 1, box: [0, 999999, 0, 999999], spawn: [73, 61], pool: () => byNamesX(["活鎧甲", "鋼鐵高崙", "惡靈", "波若斯妖魔弓箭手", "波若斯妖魔魔法師"]) },
+    { mapId: 80, name: '象牙塔 6F', sub: '魔物封印室', len: 360, eliteBase: '密密', or: 1, box: [0, 999999, 0, 999999], spawn: [77, 72], pool: () => byNamesX(["密密", "影魔", "活鎧甲", "鋼鐵高崙", "惡靈", "死神", "波若斯妖魔弓箭手", "波若斯妖魔魔法師"]) },
+    { mapId: 81, name: '象牙塔 7F', sub: '魔物封印室', len: 360, eliteBase: '影魔', or: 1, box: [0, 999999, 0, 999999], spawn: [70, 64], pool: () => byNamesX(["影魔", "活鎧甲", "波若斯妖魔弓箭手", "波若斯妖魔魔法師"]) },
+    { mapId: 82, name: '象牙塔 8F', sub: '惡魔封印室', len: 360, eliteBase: '密密', boss: BX(941180), or: 1, box: [0, 999999, 0, 999999], spawn: [74, 60], pool: () => byNamesX(["密密", "影魔", "鋼鐵高崙", "惡靈", "波若斯妖魔弓箭手", "波若斯妖魔魔法師"]) },
+    { mapId: 72, name: '水晶洞穴 1F', sub: '冷冽的法師層', len: 360, eliteBase: '冷冽的雪人', or: 1, box: [0, 999999, 0, 999999], spawn: [106, 63], pool: () => byNamesX(["冷冽的雪人", "水晶洞穴守衛", "冰之女王近衛兵", "冷冽的冰原老虎", "冷冽的歐熊", "冷冽的萊肯", "高侖鋼鐵怪"]) },
+    { mapId: 73, name: '水晶洞穴 2F', sub: '冰之女王的領域', len: 360, eliteBase: '鬼魂', boss: BX(946566), or: 1, box: [0, 999999, 0, 999999], spawn: [119, 72], pool: () => byNamesX(["鬼魂", "冰石高崙", "冷冽的雪人", "水晶洞穴守衛", "冰人", "冰之女王近衛兵", "冷冽的冰原老虎", "冷冽的歐熊", "冷冽的萊肯", "高侖鋼鐵怪"]) },
+    { mapId: 74, name: '水晶洞穴 3F', sub: '冰之女王深處', len: 360, eliteBase: '鬼魂', boss: BX(946581), last: true, or: 1, box: [0, 999999, 0, 999999], spawn: [124, 140], pool: () => byNamesX(["鬼魂", "冰石高崙", "冰之女王侍女", "水晶洞穴守衛", "冰人", "冰之女王近衛兵"]) }
   ];
   const GL_START = STAGES.findIndex(s => s.mapId === 4), DS_START = STAGES.findIndex(s => s.mapId === 4001), GI_START = STAGES.findIndex(s => s.mapId === 4100), DV_START = STAGES.findIndex(s => s.mapId === 4201), DD_START = STAGES.findIndex(s => s.mapId === 30);
   const FO_START = STAGES.findIndex(s => s.mapId === 4301);
   const HY_START = STAGES.findIndex(s => s.mapId === 4401), HYE = { e252: STAGES.findIndex(s => s.mapId === 252), e253: STAGES.findIndex(s => s.mapId === 253), e254: STAGES.findIndex(s => s.mapId === 254) };   // 海音：主線 59→60→61→63（1F~4F）；252/253/254 是活動地圖，目前只有 GM 能進（閘門裡只有 GM 看得到按鈕）
+  const HL_START = STAGES.findIndex(s => s.mapId === 2601), OR_START = STAGES.findIndex(s => s.mapId === 360);
   // ---- 活動專區：無限刷怪區（每次最多 2 小時；限時活動開放進入 3 小時）。數字都在這一個表，要調整只改這裡 ----
   // m＝已經過幾分鐘（0~60）。出怪速度、怪物強度、掉寶倍率都隨 m 線性上升；怪物種類由低等到高等逐步解鎖，第 40 分鐘起全部種類都會出現。
   const evD = m => m <= 60 ? m : 60 + (m - 60) / 3;   // 第 60 分鐘之後難度成長減慢到 1/3（總共 180 分鐘）：血量／傷害／出怪速度／掉寶都吃這個「難度分鐘」
@@ -1006,7 +1074,12 @@
   const curEndless = () => { const t = STAGES[stageIdx]; return t && t.endless; };
   const evMin = () => Math.min(120, stageT / 60);
   let RUNDIFF = 1; const DIFF_NAMES = ['簡單', '普通', '困難', '惡夢'];
-  const DIFFT = [{ mon: 1 / 3, boss: 1 / 4, exp: 2, drop: 1, rare: 0.5, bossrw: 0.5 }, { mon: 1, boss: 1, exp: 1, drop: 1, rare: 1, bossrw: 1 }, { mon: 2, boss: 2, exp: 1.5, drop: 1.3, rare: 2, bossrw: 2 }, { mon: 4, boss: 4, exp: 2.5, drop: 1.8, rare: 4, bossrw: 4 }];
+  const DIFFT = [
+    { mon: 1 / 3, boss: 1 / 4, exp: 2, drop: 1, rare: 0.5, bossrw: 0.5 },
+    { mon: 1, boss: 1, exp: 2, drop: 2, rare: 2, bossrw: 2 },
+    { mon: 2, boss: 2, exp: 4, drop: 3.5, rare: 4, bossrw: 4 },
+    { mon: 4, boss: 4, exp: 7, drop: 6, rare: 8, bossrw: 6 }
+  ];
   function diffMon() { return (DIFFT[RUNDIFF] || DIFFT[1]).mon; }
   function diffBoss() { return (DIFFT[RUNDIFF] || DIFFT[1]).boss; }
   const _si = id => STAGES.findIndex(s => s.mapId === id);
@@ -1018,7 +1091,9 @@
     dv: [{ label: '龍之谷外圍→深處', s: _si(4201), e: _si(4203), img: 'p14' }],
     dd: [{ label: '龍之谷地監 1-3F', s: _si(30), e: _si(32), img: 'p12' }, { label: '龍之谷地監 4-6F（含安塔瑞斯7F）', s: _si(33), e: _si(37), img: 'p13' }],
     fo: [{ label: '妖精森林', s: _si(4301), e: _si(4301), img: 'p15' }, { label: '眠龍洞穴 1-3F', s: _si(19), e: _si(21), img: 'p16' }],
-    hy: [{ label: '海音外圍', s: _si(4401), e: _si(4401), img: 'p17' }, { label: '海音地監 1-2F', s: _si(59), e: _si(60), img: 'p18' }, { label: '海音地監 3-4F（含法利昂）', s: _si(61), e: _si(65), img: 'p19' }]
+    hy: [{ label: '海音外圍', s: _si(4401), e: _si(4401), img: 'p17' }, { label: '海音地監 1-2F', s: _si(59), e: _si(60), img: 'p18' }, { label: '海音地監 3-4F（含法利昂）', s: _si(61), e: _si(65), img: 'p19' }],
+    hl: [{ label: '火龍窟 外層', s: _si(2601), e: _si(2601), img: 'hl1' }, { label: '火龍窟 中段', s: _si(2602), e: _si(2602), img: 'hl2' }, { label: '火龍窟 內層', s: _si(2603), e: _si(2603), img: 'hl3' }],
+    or: [{ label: '歐瑞村莊→週邊→艾爾摩激戰地', s: _si(360), e: _si(2702), img: 'or1' }, { label: '象牙塔 1-4F', s: _si(75), e: _si(78), img: 'or2' }, { label: '象牙塔 5-8F', s: _si(79), e: _si(82), img: 'or3' }, { label: '水晶洞穴 1-3F', s: _si(72), e: _si(74), img: 'or4' }]
   };
   let RUNSEGE = -1, NEXTSEG = null;
   function atRunEnd(idx) { if (idx == null) idx = stageIdx; const st = STAGES[idx]; return !!(st && st.last) || idx >= STAGES.length - 1 || (RUNSEGE >= 0 && idx >= RUNSEGE); }
@@ -1257,16 +1332,16 @@
     if (ck === 'knight') st.dmg += KNIGHT_BASE_DMG;   // 騎士起始傷害 +25（加上武器、力量、強化）
     st.mr += STAT.mr(st.wis); st.ac -= STAT.acDex(st.dex, PLI.lv);   // 精神→抗魔、敏捷→防禦（隨等級）
     if (T.form) { st.hp += formHp(T.form, T); st.ac += formAc(T.form, T); }
-    cardStats(st, T.cardOwn);
+    cardStats(st, T.cardOwn); if (ck === 'darkelf') st.ac -= actCkLv(T, 'e_armor');
     dollStats(st, T);
     mcardSockStats(st, T);
-    st.wLeech = WX.leech || 0; st.wDrain = WX.drain || 0; st.fxMag = WX.mag || 0; st.dr += WX.dr || 0; T.dx.expMul *= 1 + (WX.exp || 0); T.dx.spd *= 1 + (WX.spd || 0); T.dx.hpTR += WX.hpTR || 0; T.dx.mpTR += WX.mpTR || 0;   // 高階裝備特效
+    st.wLeech = WX.leech || 0; st.wDrain = WX.drain || 0; st.fxMag = WX.mag || 0; st.rzRes = Math.min(.9, WX.rzRes || 0); st.fsRes = Math.min(.9, WX.fsRes || 0); st.dbRes = Math.min(.9, WX.dbRes || 0); st.dr += WX.dr || 0; T.dx.expMul *= 1 + (WX.exp || 0); T.dx.spd *= 1 + (WX.spd || 0); T.dx.hpTR += WX.hpTR || 0; T.dx.mpTR += WX.mpTR || 0;   // 高階裝備特效
     T.dx.eva += OR.er;
     T.st = st;
-    T.maxhp = Math.round((T.baseHp + st.hp) * M.hp); T.maxmp = Math.round((T.baseMp + st.mp) * M.mp);
+    T.maxhp = Math.round((T.baseHp + st.hp) * M.hp * ((isL && typeof RCH === 'object' && RCH && RCH.giant) ? 1.25 : 1)); T.maxmp = Math.round((T.baseMp + st.mp) * M.mp);
     const fa = formAb(T);
     T.hasteMul = (B.potion ? 1.33 : 1) * (1 + 0.1 * rk(150, T)) * T.dx.spd; T.rateMul = (B.brave ? 1.33 : 1) * (B.wisdom ? 1.33 : 1) * (B.elfbrave ? 1.15 : 1);   // 二段加速（攻擊速度）：勇敢藥水 ×1.33、慎重藥水 ×1.33（法師連施法速度也加）、精靈餅乾 ×1.15；可以和自我加速藥水（一段加速 ×1.33）一起用
-    T.speed = T.baseSpeed * T.hasteMul * (1 + (fa.mspd || 0)) * M.spd * ((isL && gmmOn()) ? GMM.spd : 1);
+    T.speed = T.baseSpeed * (ck === 'darkelf' ? (1 + DE.walk * actCkLv(T, 'e_walk')) : 1) * T.hasteMul * (1 + (fa.mspd || 0)) * M.spd * ((isL && gmmOn()) ? GMM.spd : 1);
     if (isL && gmmOn() && GMM.godAtk) {
       if (!T._godB) T._godB = { range: T.range, arrows: T.arrows, pierce: T.pierce };
       T.range = Math.max(T._godB.range, 2000); T.arrows = Math.max(T._godB.arrows, 8); T.pierce = Math.max(T._godB.pierce, 999);
@@ -1277,7 +1352,7 @@
     if (T.hp > T.maxhp) T.hp = T.maxhp; if (T.mp > T.maxmp) T.mp = T.maxmp;
   }
   function recalc() { return recalcActor(P); }
-  function rateEffActor(a) { const T = a || P, fa = formAb(T); return T.rate * T.hasteMul * (T.rateMul || 1) * (actCk(T) === 'ill' ? (T.castMul || 1) : 1) * actWm(T).rate * (1 + (fa.aspd || 0)) * (1 + actTM(T).aspd); }
+  function rateEffActor(a) { const T = a || P, fa = formAb(T); return deRateActor(T) * T.rate * T.hasteMul * (T.rateMul || 1) * (actCk(T) === 'ill' ? (T.castMul || 1) : 1) * actWm(T).rate * (1 + (fa.aspd || 0)) * (1 + actTM(T).aspd) * ((T === P && typeof RCB === 'object' && RCB && RCB.frenzy > time) ? 1.5 : 1); }
   function rateEff() { return rateEffActor(P); }
   // ---- 存檔（背包、裝備、已學魔法在局與局之間保留） ----
   // ===== 第二階段：伺服器是帳房（線上版）。買賣、強化、抽獎…玩家端只送請求，結果由伺服器算 =====
@@ -1429,6 +1504,7 @@
     const PLI = actPl(T), U = actUpg(T), M = actTM(T), ac = (m.def.ac || 0);
     const hc = clamp(0.72 + (st.hit + st.bowHit + (bow ? 0 : STAT.strHit(st.str)) + (bow ? T.orig.bowHit : T.orig.hit)) * 0.02 + (level - 1) * 0.004 + ac * 0.003, 0.2, 0.97);
     if (!sure && Math.random() > hc) return 0;
+    if (m && m.dodge && Math.random() < m.dodge) return 0;
     const W = actWm(T); let d = rndi(1, Math.max(1, wd.dmgS)) + (ar.dmgS > 0 ? rndi(1, ar.dmgS) : 0) + (w ? (w.ench || 0) : 0) + st.dmg + st.bowDmg + (bow ? 0 : STAT.strDmg(st.str)) + (bow ? T.orig.bowDmg : T.orig.dmg) + (illBolt ? T.orig.magicDmg : 0);
     for (const [v, p] of T.dx.dmgR) if (Math.random() * 100 < p) d += v;
     const upgMul = 1 + 0.06 * (illBolt ? Math.max(U.int || 0, U.atk || 0) : (bow ? (U.spd || 0) : (U.atk || 0)));
@@ -1437,7 +1513,7 @@
     if (m && m.brkT > time) d *= 1 + (m.brkA || 0);   // 騎士破甲劍氣：破甲中的怪受到的傷害增加
     if (m && m.boss && ckSlayOn(T)) d *= 1 + CKV.slayer.up;
     d *= M.dmg * (skill ? M.skill : 1) * ((m && m.boss) ? M.boss : 1);   // 天賦樹
-    return d * (0.85 + Math.random() * 0.3);
+    return d * (0.85 + Math.random() * 0.3) * ((m && m.dr) ? 1 - m.dr : 1) * (isL && typeof rcDmg === 'function' ? rcDmg() * rcBrk(m) : 1);
   }
   function shotRoll(m, mul, sure, skill) { return shotRollActor(P, m, mul, sure, skill); }
   function avgShotActor(a) {
@@ -1461,6 +1537,7 @@
   function dpsBasic(a) {
     const T = a || P, ck = actCk(T), illB = ck === 'ill';
     let v = shotAvgActor(T, 1, illB ? 'ill' : false) * (illB ? 6 : 1) * rateEffActor(T);
+    if (ck === 'darkelf') { const _b = actCkLv(T, 'e_burn'); v *= DE.mul * (1 + DE.str * actCkLv(T, 'e_str')) * (1 + (_b ? DE.burn.ch[_b - 1] * (DE.burn.mul - 1) : 0)); }
     if (ck === 'knight' && actCkLv(T, 'k_stun')) { const n = 1 + actCkLv(T, 'k_wnum'); v *= CKV.wave.mul * (1 + (n - 1) * 0.5); }
     const dr = actCkLv(T, 'd_double'); if (dr) v *= 1 + CKV.double.ch[dr - 1] * CKV.double.mul[dr - 1];
     const sr = actCkLv(T, 'l_slay'); if (sr) v *= 1 + (CKV.slay.seg[sr - 1] - 1) * CKV.slay.mul[sr - 1];
@@ -1706,7 +1783,7 @@
   }
 
 
-  const RANGED = { 45122: { r: 300, arrow: true }, 45019: { r: 300, arrow: true }, 45121: { r: 260, gfx: 171, hit: 218 }, 45215: { r: 270, bolt: 11736 }, 45276: { r: 300, arrow: true }, 9102: { r: 300, arrow: true }, 9112: { r: 320, arrow: true }, 9113: { r: 300, bolt: 11736 }, 9120: { r: 300, bolt: 11736 }, 9222: { r: 340, arrow: true }, 9121: { r: 300, bolt: 11736 }, 9122: { r: 320, bolt: 11736 } };   // 45276 強盜（資料庫 ranged=10，使用弓）   // 遠攻怪：骷髏弓箭手、妖魔法師、長者
+  const RANGED = { 45291: { r: 320, arrow: true }, 45122: { r: 300, arrow: true }, 45019: { r: 300, arrow: true }, 45121: { r: 260, gfx: 171, hit: 218 }, 45215: { r: 270, bolt: 11736 }, 45276: { r: 300, arrow: true }, 9102: { r: 300, arrow: true }, 9112: { r: 320, arrow: true }, 9113: { r: 300, bolt: 11736 }, 9120: { r: 300, bolt: 11736 }, 9222: { r: 340, arrow: true }, 9121: { r: 300, bolt: 11736 }, 9122: { r: 320, bolt: 11736 } };   // 45276 強盜（資料庫 ranged=10，使用弓）   // 遠攻怪：骷髏弓箭手、妖魔法師、長者
   let P3 = false;
   const bph = m => (m.boss && m.def.id === 45573) ? (m.hp <= m.maxhp * 0.25 ? 3 : m.hp <= m.maxhp * 0.5 ? 2 : 1) : 0;   // 巴風特階段：1=滿血 2=剩50% 3=剩25%
   const bn = m => [0, 3, 5, 7][bph(m)];
@@ -1750,6 +1827,10 @@
   const BLINKER = { 45393: 1, 45451: 1 }, BLK = { last: -9999 }, BLR = [];   // BLR：瞬移落點的紫色小圈
   const RNG_NERF = 0.7;   // 遠攻、施法小怪的傷害倍率（要再調弱就改這個數字）
   const SPELLER = {
+    45341: { r: 170, L: [{ act: 'attack', fx: 1783, mul: 1.5, area: 100, n: '火焰噴吐' }] },
+    45515: { r: 360, L: [{ act: 'spell', proj: 1776, spd: 280, mul: 1.4, rr: 360, n: '火之矛' }] },
+    45263: { r: 120, self: 1, L: [{ act: 'attack', fx: 1991, mul: 2.2, area: 120, n: '炸彈攻擊' }] },
+    45617: { r: 460, self: 1, L: [{ act: 'attack', fx: 1794, bolts: 10, bolts2: 14, bolts3: 20, mul: 1.6, n: '火焰雨' }, { act: 'attack', fx: 5510, mul: 1.8, area: 220, n: '火焰之圈' }] },
     45393: { r: 600, L: [{ act: 'kiss', fx: 1115, fd: 0.15, mul: 1.3, rr: 200, n: '魅魔之吻' }, { act: 'spell', proj: 11769, spd: 300, hr: 26, life: 2.4, mul: 1.2, drain: 1, rr: 600, fo: 1, n: '吸血鬼之吻' }] },
     45451: { r: 600, L: [{ act: 'kiss', fx: 1119, fd: 0.15, mul: 1.3, rr: 200, n: '魅魔之吻' }, { act: 'spell', proj: 11769, spd: 300, hr: 26, life: 2.4, mul: 1.2, drain: 1, rr: 600, fo: 1, n: '吸血鬼之吻' }] },
     45381: { r: 220, L: [{ act: 'spell', fx: 1043, mul: 1.4, cone: 1, fr: 1, n: '寒冰噴吐' }] },   // 寒冰噴吐：只噴前方扇形（往旁邊閃得掉），特效放在蜥蜴嘴前，不再直接出現在玩家身上
@@ -1779,6 +1860,35 @@
   const HIDER = { 45161: { hide: 'hide', rise: 'rise', near: 110 }, 45264: { hide: 'up', rise: 'down', near: 60 } };
   // 遠距離怪的攻擊距離加倍：它們停在遠處射擊，不再一直追著玩家跑，逼玩家主動衝過去打
   for (const k in RANGED) RANGED[k].r *= 2;
+  // ---- V154 歐瑞/火龍窟 遠距離／技能 ----
+  try {
+    (function () {
+      const NF = { "1809": { "0": { "frames": 3, "cellW": 70, "cellH": 46, "anchorX": -2, "anchorY": 25, "cols": 3, "rows": 1 }, "1": { "frames": 3, "cellW": 35, "cellH": 59, "anchorX": -7, "anchorY": 27, "cols": 3, "rows": 1 }, "2": { "frames": 3, "cellW": 70, "cellH": 48, "anchorX": 23, "anchorY": 25, "cols": 3, "rows": 1 }, "3": { "frames": 3, "cellW": 92, "cellH": 35, "anchorX": 41, "anchorY": 25, "cols": 3, "rows": 1 }, "4": { "frames": 3, "cellW": 75, "cellH": 44, "anchorX": 28, "anchorY": 35, "cols": 3, "rows": 1 }, "5": { "frames": 3, "cellW": 35, "cellH": 57, "anchorX": -7, "anchorY": 46, "cols": 3, "rows": 1 }, "6": { "frames": 3, "cellW": 72, "cellH": 46, "anchorX": -2, "anchorY": 37, "cols": 3, "rows": 1 }, "7": { "frames": 3, "cellW": 95, "cellH": 36, "anchorX": 2, "anchorY": 26, "cols": 3, "rows": 1 } }, "3924": { "0": { "frames": 13, "cellW": 379, "cellH": 360, "anchorX": 146, "anchorY": 240, "cols": 13, "rows": 1 } }, "3685": { "0": { "frames": 13, "cellW": 98, "cellH": 71, "anchorX": 27, "anchorY": 43, "cols": 13, "rows": 1 }, "1": { "frames": 13, "cellW": 98, "cellH": 86, "anchorX": 19, "anchorY": 59, "cols": 13, "rows": 1 }, "2": { "frames": 13, "cellW": 78, "cellH": 91, "anchorX": 13, "anchorY": 57, "cols": 13, "rows": 1 }, "3": { "frames": 13, "cellW": 87, "cellH": 86, "anchorX": 9, "anchorY": 54, "cols": 13, "rows": 1 }, "4": { "frames": 13, "cellW": 89, "cellH": 84, "anchorX": 13, "anchorY": 52, "cols": 13, "rows": 1 }, "5": { "frames": 13, "cellW": 83, "cellH": 88, "anchorX": 15, "anchorY": 53, "cols": 13, "rows": 1 }, "6": { "frames": 13, "cellW": 83, "cellH": 82, "anchorX": 21, "anchorY": 47, "cols": 13, "rows": 1 }, "7": { "frames": 13, "cellW": 86, "cellH": 77, "anchorX": 27, "anchorY": 46, "cols": 13, "rows": 1 } }, "4223": { "0": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "1": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "2": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "3": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "4": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "5": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "6": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 }, "7": { "frames": 28, "cellW": 108, "cellH": 61, "anchorX": 29, "anchorY": 19, "cols": 28, "rows": 1 } }, "168": { "0": { "frames": 11, "cellW": 62, "cellH": 149, "anchorX": 8, "anchorY": 124, "cols": 11, "rows": 1 } }, "1810": { "0": { "frames": 10, "cellW": 127, "cellH": 119, "anchorX": 34, "anchorY": 62, "cols": 10, "rows": 1 } }, "1990": { "0": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "1": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "2": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "3": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "4": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "5": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "6": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 }, "7": { "frames": 9, "cellW": 55, "cellH": 49, "anchorX": 7, "anchorY": 46, "cols": 9, "rows": 1 } }, "1778": { "0": { "frames": 7, "cellW": 127, "cellH": 110, "anchorX": 29, "anchorY": 78, "cols": 7, "rows": 1 } }, "3687": { "0": { "frames": 12, "cellW": 134, "cellH": 107, "anchorX": 49, "anchorY": 59, "cols": 12, "rows": 1 } } };
+      for (const g in NF) if (!FXMETA[g]) FXMETA[g] = NF[g];
+      const A = id => { const d = DATA.monsters.find(m => m.id === id); return d && d.acts && d.acts.spell ? 'spell' : 'attack'; };
+      const S = (id, r, L, self) => { if (!DATA.monsters.some(m => m.id === id)) return; const a = A(id); SPELLER[id] = { r, L: L.map(x => Object.assign({ act: a }, x)) }; if (self) SPELLER[id].self = 1; };
+      RANGED[945087] = { r: 640, arrow: true };
+      RANGED[944488] = { r: 520, arrow: true };
+      S(942112, 270, [{ proj: 1809, spd: 300, mul: 1.2, hit: 1810, n: '冰錐' }]);
+      S(944937, 270, [{ proj: 1809, spd: 300, mul: 1.2, hit: 1810, n: '冰錐' }, { fx: 1804, mul: 1.3, snd: 714, n: '寒冰氣息' }]);
+      S(944556, 270, [{ proj: 171, mul: 1.3, snd: 98, n: '燃燒的火球' }]);
+      S(944095, 300, [{ proj: 2546, oy: 24, mul: 1.2, rr: 270, n: '靈光箭' }, { fx: 11733, mul: 0.3, curse: 1, n: '風之枷鎖' }]);
+      S(947362, 110, [{ fx: 1801, mul: 1.2, snd: 712, n: '地刺陣' }], 1);
+      S(950891, 220, [{ proj: 1809, spd: 320, mul: 1.3, hit: 1810, n: '冰攻擊' }], 1);
+      S(950778, 270, [{ proj: 1662, spd: 340, mul: 1.4, snd: 607, n: '劍氣斬' }, { fx: 4223, area: 140, rr: 150, mul: 1.6, n: '迴旋斬' }], 1);
+      S(941180, 300, [{ proj: 171, mul: 1.3, rr: 270, snd: 98, n: '燃燒的火球' },
+        { zone: { k: 'fire', r: 110, tele: 1.0, dur: 4, mul: 1.0, n: '火焰之舞', fx: FXMETA[168] ? 168 : 1819, col: '#ff9a4a' }, rr: 300, snd: 111, n: '火焰之舞' },
+        { fx: 245, area: 100, rr: 110, mul: 1.6, n: '地獄火' }], 1);
+      S(946566, 270, [{ fx: 3924, mul: 1.5, n: '雷霆風暴' }, { proj: 3685, spd: 320, mul: 1.5, hit: 3687, snd: 1271, n: '冰裂術' }, { fx: 758, area: 150, rr: 150, mul: 1.2, snd: 125, n: '龍捲風' }], 1);
+      S(946581, 450, [{ proj: 1809, spd: 340, mul: 1.3, hit: 1810, n: '冰錐' }, { fx: 1815, mul: 1.6, rr: 270, snd: 717, n: '究極光裂術' }, { fx: 757, area: 260, rr: 260, mul: 1.5, snd: 123, n: '冰雪暴' }], 1);
+      if (SPELLER[45515]) for (const x of SPELLER[45515].L) if (x.proj === 1776) x.hit = 1778;
+      if (FXMETA[1776] && FXMETA[1776]['7']) { const M = FXMETA[1776]; M['3'] = Object.assign({}, M['7'], { src: '7', flip: 1 }); for (const k in M) { M[k] = Object.assign({}, M[k]); M[k].anchorX = Math.round(M[k].cellW / 2 - 24); M[k].anchorY = Math.round(M[k].cellH / 2 + 10); } }
+      if (SPELLER[45263] && DATA.monsters.some(m => m.id === 45263)) SPELLER[45263] = { r: 360, L: [{ act: 'attack', proj: 1991, spd: 300, mul: 1.5, hit: 1990, rr: 360, n: '炸彈攻擊' }] };
+      try { if (typeof CKSND !== 'undefined') { CKSND[1810] = 715; CKSND[1990] = 680; CKSND[1778] = 686; } } catch (e) { }
+      if (SPELLER[45617]) for (const x of SPELLER[45617].L) if (x.fx === 1794 && !x.snd) x.snd = 657;
+      for (const id of [45341, 45515, 45263, 45617]) { const d = DATA.monsters.find(m => m.id === id), sp = SPELLER[id]; if (!d || !sp) continue; for (const x of sp.L) if (!d.acts[x.act]) x.act = d.acts.spell ? 'spell' : d.acts.attack ? 'attack' : d.acts.altattack ? 'altattack' : x.act; }
+    })();
+  } catch (e) { }
   SPELLER[71020] = {
     r: 520, self: 1, L: [{ act: 'spell', la: 1, ln: 5, rr: 520, mul: 1, n: '光箭' }, { act: 'spell', la: 1, ln: 5, rr: 520, mul: 1, n: '光箭' },
     { act: 'spell', bolts: 8, bolts2: 8, bolts3: 8, fx: 10, mul: 1.5, n: '極道落雷', rk: 1, snd: 34, scr: 1, tele: 0.9, rr: 520 },
@@ -1802,6 +1912,24 @@
     for (const id of [45812, 45936]) H(id, 420, [{ act: 'spell', proj: 1606, spd: 320, hr: 20, life: 2.6, mul: 1.0, rr: 420, n: '水泡' }, { act: 'spelltwo', proj: 1608, spd: 300, hr: 22, life: 2.6, mul: 1.1, rr: 380, n: '漩渦' }], 1);   // 希爾黛斯：水泡 gfx1606、漩渦 gfx1608（遠攻）
     for (const id of [45825, 45874]) H(id, 330, [{ act: 'spell', proj: 11738, spd: 300, mul: 1.3, rr: 330, n: '冰錐' }]);   // 異變蜥蜴人：冰錐 (skill38)
   }
+
+  // ---- V154b 歐瑞/火龍窟 怪物特殊行為 ----
+  try {
+    (function () {
+      const has = id => DATA.monsters.some(m => m.id === id);
+      const A = id => { const d = DATA.monsters.find(m => m.id === id); return d && d.acts && d.acts.spell ? 'spell' : 'attack'; };
+      const S = (id, r, L, self) => { if (!has(id)) return; const a = A(id); SPELLER[id] = { r, L: L.map(x => Object.assign({ act: a }, x)) }; if (self) SPELLER[id].self = 1; };
+      S(947362, 340, [{ orc: 'spike', mul: 1.2, snd: 712, n: '地刺陣' }]);
+      S(942112, 300, [{ orc: 'proj', proj: 1809, n2: 2, gap: 0.16, spd: 320, mul: 1.2, hit: 1810, frzP: 0.2, frzT: 0.5, n: '冰錐' }]);
+      S(944937, 320, [{ orc: 'proj', proj: 1809, spd: 320, mul: 1.2, hit: 1810, n: '冰錐' }, { orc: 'zone3', fx: 1804, r: 58, dur: 15, mul: 3, snd: 714, cdk: 'z3T', cdv: 9, n: '寒冰氣息' }]);
+      S(944556, 320, [{ orc: 'proj', proj: 171, spd: 560, mul: 1.3, snd: 98, n: '燃燒的火球' }]);
+      S(944095, 360, [{ orc: 'proj', proj: 2546, oy: 24, n2: 5, gap: 0.13, spd: 470, lead: 1, home: 1.1, homeT: 0.9, mul: 1.2, n: '靈光箭' }, { fx: 11733, mul: 0.3, curse: 1, rr: 300, n: '風之枷鎖' }]);
+      if (RANGED[45291]) RANGED[45291].lead = 1;
+      if (has(45263)) delete SPELLER[45263];
+      if (SPELLER[45617]) { const d = DATA.monsters.find(m => m.id === 45617), a = d && d.acts.spell ? 'spell' : d && d.acts.attack ? 'attack' : 'altattack'; SPELLER[45617] = { r: 460, self: 1, L: [{ act: a, orc: 'fog', bolts: 1, pct: 0.6, fx: 1794, fsnd: 657, cdk: 'fgT', cdv: 22, n: '火焰雨' }, { act: a, fx: 5510, mul: 1.8, area: 220, n: '火焰之圈' }] }; }
+      window.__ORB = { 947362: { far: 1 }, 942112: { far: 1 }, 944937: { far: 1 }, 944556: { far: 1 }, 944095: { far: 1 }, 944482: { role: 'charge' }, 941162: { reach: 150 }, 941020: { leap: 1 }, 942086: { spd: 1.4, leap: 1 }, 941525: { dr: 0.7 }, 942147: { dodge: 0.4, hp: 1.8 }, 944935: { dash: 1 }, 45206: { grp: 5, boom: 100 }, 45257: { spd: 1.6, fly: 1 }, 45263: { spd: 2.2, kami: 60 }, 45341: { spd: 1.6 }, 45365: { dodge: 0.35 }, 45515: { fog: { pct: 0.5, fx: 10, cd: 22 } } };
+    })();
+  } catch (e) { }
 
   // ================= 敵對玩家怪（10 隻）：沒有首領的關卡（龍之谷地監 1F~6F）隨機派一隻當首領 =================
   // 外觀＝遊戲內現有的玩家職業圖（男／女、各武器動作）；技能名稱取自原版職業技能，特效圖／聲音全部沿用遊戲現有的；招式分配、血量、倍率是我自己配的。
@@ -1924,10 +2052,14 @@
   const ELITE_CHANCE = 0.10;
   const ELITE_K = 1 / 3;   // 一般戰局菁英出現機率的倍率（原本的 1/3；無限刷怪塔另外算，不受影響）
   const eliteChance = () => ELITE_K * (stageIdx <= 0 ? 0.04 : Math.min(0.24, 0.12 + 0.03 * (stageIdx - 1)));   // 多張圖的路線（例如 說話之島→洞窟1F→2F）：第一張圖菁英很少，從第二張圖開始變多，之後每張再多一點
-  const BOSSHP = { 30: 33000, 31: 38000, 32: 45000, 33: 52000, 35: 60000, 36: 70000, 812: 30000, 813: 100000, 4201: 15000, 4202: 30000, 4203: 60000, 4: 10000, 4001: 15000, 47: 15000, 48: 18000, 51: 24000, 25: 8500, 26: 9000, 27: 18000, 28: 20000, 4100: 15000, 53: 16000, 54: 18000, 55: 20000, 56: 24000 };   // 首領血量覆蓋表：地圖編號→血量
+  const BOSSHP = { 30: 33000, 31: 38000, 32: 45000, 33: 52000, 35: 60000, 36: 70000, 812: 30000, 813: 100000, 4201: 15000, 4202: 30000, 4203: 60000, 4: 10000, 4001: 15000, 47: 15000, 48: 18000, 51: 24000, 25: 8500, 26: 9000, 27: 18000, 28: 20000, 4100: 15000, 53: 16000, 54: 18000, 55: 20000, 56: 24000, 2601: 40000, 2602: 60000 };   // 首領血量覆蓋表：地圖編號→血量
   const BOSSK = 2;   // 一般關卡首領血量倍率（想再硬或再軟就改這個數字）
+  const MEASE = { 0: { bd: 0.5 }, 1: { mh: 0.5, md: 0.5, bd: 0.6 }, 4201: { mh: 0.75, md: 0.75 }, 4202: { mh: 0.8, md: 0.8, bd: 0.5 }, 810: { mh: 0.8, md: 0.8, bd: 0.6 }, 811: { bd: 0.65 }, 53: { mh: 0.5, md: 0.7 }, 30: { mh: 0.5, md: 0.6 }, 33: { mh: 0.5, md: 0.6 }, 2603: { bd: 0.7 } };   // V173 調弱前中期關卡（簡單與普通生效；首領改回固定血量，不再依 DPS 浮動）
+  function mEase() { if (RUNDIFF > 1 || village) return null; const st = STAGES[stageIdx]; if (!st || st.endless || st.cash || st.timed) return null; return MEASE[st.mapId] || null; }
+  function bossRampK() { return 1; }   // V180：移除王時間狂暴
   const DVHP_K = 0.2;   // 龍之谷地監 1F~6F 血量總調整（0.2＝原本的 20%；覺得還是太硬就調小、太軟就調大）
-  const DVHP = { 30: 59.5 * DVHP_K, 31: 69 * DVHP_K, 32: 80 * DVHP_K, 33: 93 * DVHP_K, 35: 108 * DVHP_K, 36: 125 * DVHP_K, 807: 1.8, 808: 2.1, 809: 2.5, 810: 2.9, 811: 3.3, 812: 3.8, 813: 4.5, 53: 20.6, 54: 23.9, 55: 27.8, 56: 32.2 };   // 古魯丁地監／奇岩地監的各層起點：從說話之島 ×1 照關卡順序每關 ×1.163 成長（和裂隙每層 ×1.167 一樣），各地監內部再照裂隙逐層比例 1／1.16／1.35／1.56／1.81／2.1／2.44   // 逐層血量比例照桌面破壞神裂隙 1~6 層（596%→1,361% 的成長比例），6F 維持 125 倍
+  const DV_EASE = 0.7;
+  const DVHP = { 30: 59.5 * DVHP_K * DV_EASE, 31: 69 * DVHP_K * DV_EASE, 32: 80 * DVHP_K * DV_EASE, 33: 93 * DVHP_K * DV_EASE, 35: 108 * DVHP_K * DV_EASE, 36: 125 * DVHP_K * DV_EASE, 807: 1.8, 808: 2.1, 809: 2.5, 810: 2.9, 811: 3.3, 812: 3.8, 813: 4.5, 53: 59.5 * DVHP_K * 0.6, 54: 69 * DVHP_K * 0.6, 55: 80 * DVHP_K * 0.6, 56: 93 * DVHP_K * 0.6 };
   const DVDMG = { 30: 1, 31: 1.03, 32: 1.061, 33: 1.093, 35: 1.126, 36: 1.159, 807: 1, 808: 1.03, 809: 1.061, 810: 1.093, 811: 1.126, 812: 1.159, 813: 1.194, 53: 1, 54: 1.03, 55: 1.061, 56: 1.093 };   // 敵人傷害逐層比例，同上（裂隙 85%→115%）   // 各層血量倍率：玩家單發 4000 時，6F 最弱的怪（思克巴）約撐 12 下
   const ELITES = [   // 菁英怪：出生時隨機套一種（召喚類、分身類先不做）
     { id: 'psn', pre: '腐毒', col: '#8fdc4a', rgb: '120,220,60', hp: 1.6, dmg: 1.15 },
@@ -1963,7 +2095,7 @@
   function eFreeze(t, nm) { if (P.frzT > 0 && P.frzT > t) return; P.frzT = t; P.frzN = nm; pop(P.x, P.y - 70, nm.slice(0, 2), '#ffe27a', 0.9); }
   function eTick(dt) {
     const E = P.ed; if (!E) return;
-    for (const k of ['psn', 'brn', 'plg']) { const o = E[k]; if (!o || !(o.t > 0)) continue; o.t -= dt; o.acc += dt; if (o.acc >= 1) { o.acc -= 1; const d = P.maxhp * o.d; P.hp -= d; lastHit = { n: o.nm, d: Math.round(d) }; pop(P.x, P.y - 60, '-' + Math.round(d), k === 'psn' ? '#8fdc4a' : k === 'brn' ? '#ff9a4a' : '#b6c94a', 0.7); } }
+    for (const k of ['psn', 'brn', 'plg']) { const o = E[k]; if (!o || !(o.t > 0)) continue; o.t -= dt; o.acc += dt; if (o.acc >= 1) { o.acc -= 1; const d = P.maxhp * o.d * (1 - ((P && P.st && P.st.dbRes) || 0)) * (typeof dePsnK === 'function' ? dePsnK() : 1); P.hp -= d; lastHit = { n: o.nm, d: Math.round(d) }; pop(P.x, P.y - 60, '-' + Math.round(d), k === 'psn' ? '#8fdc4a' : k === 'brn' ? '#ff9a4a' : '#b6c94a', 0.7); } }
     if (E.ad > 0) E.ad -= dt; if (E.dd > 0) E.dd -= dt;
   }
   function eZone(m, Z, pct, nm) { if (addZone(P.x + rnd(-14, 14), P.y + rnd(-8, 8), Z, 0, m.def.name + '（菁英）的' + nm) && Z.pct == null && pct) zones[zones.length - 1].pct = pct; }
@@ -2061,7 +2193,7 @@
   function rockFill(z) { const n = 5; for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / (n - 1) + Math.random() * 0.5, rr = i === 0 ? 0 : z.r * (0.35 + Math.random() * 0.1); spawnFx(1805, z.x - 14 + Math.cos(a) * rr, z.y + Math.sin(a) * rr * 0.5); } }   // 落石術：岩牢（技能 30）一次落好幾個，全部落在紅霧範圍內
   function fireFill(z) { spawnFx(z.fx, z.x - 20, z.y + 25); }   // 火風暴原圖的火焰中心偏在定位點的右上（約 +20、-42），往左下補回去，火焰才會落在預警圈正中
   function updZones(dt) {
-    trackPV(dt);
+    trackPV(dt); orFogTick(dt); rzTick(dt); rcTick(dt);
     for (const z of zones) {
       z.t += dt;
       if (z.t < z.tele) continue;
@@ -2070,7 +2202,7 @@
         if (z.k === 'fire') fireFill(z); else if (z.k === 'quake') rockFill(z); else if (z.k === 'gas') { if (z.fx) spawnFx(z.fx, z.x + 5, z.y - 25); } else if (z.k === 'bolt') { if (z.snd) SND.play(z.snd, 0.8, 100); else SND.spell(34); spawnFx(z.fx, z.x, z.y + 6); if (z.fx2) spawnFx(z.fx2, z.x, z.y + 6); } else spawnFx(z.fx, z.x, z.y);
         if (z.k !== 'bolt' && z.k !== 'gas') SND.play((z.k === 'quake' || z.k === 'slam') ? 128 : 129, 0.8, 150);
         if (z.k === 'quake' || z.k === 'bolt' || z.k === 'slam') {
-          for (const T of aliveActors()) if (inZ(z, T.x, T.y)) { _src = z.nm; hitActor(T, z.k === 'bolt' ? T.maxhp * (z.bp || BOLT_PCT) : z.pct ? T.maxhp * z.pct : z.dmg, 1, z.tru); }
+          for (const T of aliveActors()) if (inZ(z, T.x, T.y)) { _src = z.nm; const _fs = 1 - ((T && T.st && T.st.fsRes) || 0); hitActor(T, (z.k === 'bolt' ? T.maxhp * (z.bp || BOLT_PCT) : z.pct ? T.maxhp * z.pct : z.dmg) * _fs, 1, z.tru); }
         }
       }   // 極道落雷：每條打玩家最大血量的 12%，不吃無敵時間（疊在一起各算各的）
       if (z.k === 'gas') {
@@ -2092,6 +2224,7 @@
   }
   const _zc = {}; function zRGB(c) { if (!c) return '175,8,8'; if (c[0] !== '#') return c; let r = _zc[c]; if (!r) { const h = c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1); r = _zc[c] = parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16); } return r; }   // 區域顏色可以寫 #ffd27a 或 '255,0,0'，都轉成 rgb 字串（以前寫 # 的會讓整個畫面繪製出錯卡住）
   function drawZones() {
+    rzDraw(); orFogDraw();
     for (let i = BLR.length - 1; i >= 0; i--) { const b = BLR[i]; b.t += 0.016; if (b.t > 0.7) { BLR.splice(i, 1); continue; } const pg = b.t / 0.7; ctx.save(); ctx.translate(Math.round(b.x), Math.round(b.y)); ctx.scale(1, 0.5); ctx.strokeStyle = 'rgba(190,160,255,' + (0.7 * (1 - pg)) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 14 + 16 * pg, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(150,110,255,' + (0.3 * (1 - pg)) + ')'; ctx.beginPath(); ctx.arc(0, 0, 12 + 8 * pg, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     for (const z of zones) {
       const pre = z.t < z.tele, pg = pre ? z.t / z.tele : 1;
@@ -2102,6 +2235,374 @@
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
+  }
+  // ---- V184 毒圈（從火龍窟 2601／歐瑞起生效） ----
+  const RZ_SKIP = new Set([252, 253, 254]); let _rzFrom = -1;
+  function rzOn(ST) { if (!ST || ST.timed || ST.cash || ST.endless || ST.siege || RZ_SKIP.has(ST.mapId)) return false; if (_rzFrom < 0) _rzFrom = STAGES.findIndex(x => x.mapId === 2601); return _rzFrom >= 0 && stageIdx >= _rzFrom; }
+  const RZ_K = { show: 45, start: 60, end: 150, w1: 90, p0: 0.02, p1: 0.05 };
+  const RZP = {"72":{"x":2048,"y":4096,"w":43,"h":32,"c":96,"d":"AAAAAAAAAAAAAAIMDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQkAAAAAAAAAAAAAAAAAAAAAAAAAAAACFSQlJSUlJSUlJSUlJSUlJSUlJSENAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhUtPD09PT09PT09PT09PT09PTklDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAIVLUVUVVVVVVVVVVVVVVVVVVE9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAACFS1FXWxtbW1tbW1tbW1tbWlVPSUNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhUtRV11hIWFhYWFhYWFhYFtVT0lDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAIVLUVddY2cnZ2dnZ2dnZmFbVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAACFS1FXXWNpbS1tbW1tbGdhW1VPSUNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhUtRV11jaW9zM3Nzcm1nYVtVT0lDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAIVLUVddY2lvdXk5eHNtZ2FbVU9JQ0AAAAAAAAAAAAAAAICAgICAgICAgIDFS1FXXWNpb3V7fjlzbWdhW1VPSUOAgICAgICAgICAgEMFRUVFRUVFRUVFR4ySWF5kanB2fH+6dG5oYlxWUErGhUVFRUVFRUVFRQGDSQtLS0tLS0tLS0yQFJnfpauxt72/+7WvqaOdmBMOjAtLS0tLS0tLSwdBg0lPEVFRUVFRUVFSVJhdIecs8vj+//z28OrlIBtXE5IRUVFRUVFRUQ1HQYNJT1UXV1dXV1dXWFndIOVqLzQ5///99/JtaKPfm9kYF1dXV1dXVxNNR0GDSU9VWx1dXV1dXV5foeVpbfK3fD///7q18Sxn5GDfHh1dXV1dXRlTTUdBg0lPVVsdXV1dXV1eX6HlaW3yt3w///+6tfEsZ+Rg3x4dXV1dXV0ZU01HQYNJT1UXV1dXV1dXWFndIOVqLzQ5///99/JtaKPfm9kYF1dXV1dXVxNNR0GDSU8RUVFRUVFRUVJUmF0h5yzy+P7//Pbw6uUgG1cTkhFRUVFRUVFRDUdBg0kLS0tLS0tLS0tMkBSZ36Wrsbe9v/u1r6mjnZgTDowLS0tLS0tLS0sHQYMFRUVFRUVFRUVFR4ySWF5kanB2fH+6dG5oYlxWUErGhUVFRUVFRUVFRQGAgICAgICAgICAgMVLUVddY2lvdXt+OXNtZ2FbVU9JQ4CAgICAgICAgICAQAAAAAAAAAAAAACFS1FXXWNpb3V5OXhzbWdhW1VPSUNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhUtRV11jaW9zM3Nzcm1nYVtVT0lDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAIVLUVddY2ltLW1tbW1sZ2FbVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAACFS1FXXWNnJ2dnZ2dnZ2ZhW1VPSUNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhUtRV11hIWFhYWFhYWFhYFtVT0lDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAIVLUVdbG1tbW1tbW1tbW1taVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAACFS1FVFVVVVVVVVVVVVVVVVVRPSUNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhUtPD09PT09PT09PT09PT09PTklDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAIVJCUlJSUlJSUlJSUlJSUlJSUlIQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAACDA0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0JAAAAAAAAAAAAAAA="},"73":{"x":3072,"y":4096,"w":32,"h":32,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQkNISUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUhDQ0lOT09PT09PT09PT09PT09PT09PT09PT09PT09OSUNDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVE9JQ0NJT1VaW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1pVT0lDQ0lPVVtgYWFhYWFhYWFhYWFhYWFhYWFhYWFgW1VPSUNDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZmFbVU9JQ0NJT1VbYWdsbW1tbW1tbW1tbW1tbW1tbWxnYVtVT0lDQ0lPVVthZ21yc3Nzc3Nzc3Nzc3Nzc3NybWdhW1VPSUNDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eHNtZ2FbVU9JQ0NJT1VbYWdtc3l+f39/f39/f39/f355c21nYVtVT0lDQ0lPVVthZ21zeX9//////////////3lzbWdhW1VPSUNDSU9VW2FnbXN5f3//////////////eXNtZ2FbVU9JQ0NJT1VbYWdtc3l/f/////////////95c21nYVtVT0lDQ0lPVVthZ21zeX9//////////////3lzbWdhW1VPSUNDSU9VW2FnbXN5f3//////////////eXNtZ2FbVU9JQ0NJT1VbYWdtc3l/f/////////////95c21nYVtVT0lDQ0lPVVthZ21zeX9//////////////3lzbWdhW1VPSUNDSU9VW2FnbXN5f3//////////////eXNtZ2FbVU9JQ0NJT1VbYWdtc3l/f/////////////95c21nYVtVT0lDQ0lPVVthZ21zeX9//////////////3lzbWdhW1VPSUNDSU9VW2FnbXN5fn9/f39/f39/f39+eXNtZ2FbVU9JQ0NJT1VbYWdtc3h5eXl5eXl5eXl5eXl4c21nYVtVT0lDQ0lPVVthZ21yc3Nzc3Nzc3Nzc3Nzc3NybWdhW1VPSUNDSU9VW2FnbG1tbW1tbW1tbW1tbW1tbW1sZ2FbVU9JQ0NJT1VbYWZnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dmYVtVT0lDQ0lPVVtgYWFhYWFhYWFhYWFhYWFhYWFhYWFgW1VPSUNDSU9VWltbW1tbW1tbW1tbW1tbW1tbW1tbW1taVU9JQ0NJT1RVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUT0lDQ0lOT09PT09PT09PT09PT09PT09PT09PT09PT09OSUNDSElJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlIQ0JDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NCQ=="},"74":{"x":5120,"y":5120,"w":32,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0MAgAAAAAAAAAAAAANISUlJSUlJSUlJSUlJSUlJSUlJBUCAAAAAAAAAAAAAA0lOT09PT09PT09PT09PT09PTwtFQIAAAAAAAAAAAAADSU9UVVVVVVVVVVVVVVVVVVURS0VAgAAAAAAAAAAAAANJT1VaW1tbW1tbW1tbW1tbF1FLRUCAAAAAAAAAAAAAA0lPVVtgYWFhYWFhYWFhYR1XUUtFQIAAAAAAAAAAAAADSU9VW2FmZ2dnZ2dnZ2cjXVdRS0VAgAAAAAAAAAAAAANJT1VbYWdsbW1tbW1tKWNdV1FLRUCAAAAAAAAAAAAAA0lPVVthZ21yc3Nzcy9pY11XUUtFQIAAAAAAAAAAAAADSU9VW2FnbXN4eXk1b2ljXVdRS0VAgAAAAAAAAAAAAANJT1VbYWdtc3l+O3VvaWNdV1FLRUDAgICAgICAgICAg0lPVVthZ21zeTt6tnBqZF5YUkyHhUVFRUVFRUVFRUMDSU9VW2FnbXM1dXV1Mauln5nUkAyLS0tLS0tLS0tJA0NJT1VbYWdtL29vb29vbKch3RhUklFRUVFRUVFRTwlDQ0lPVVthZylpaWlpaWlpaGVg3RnYV1dXV1dXV1UPSUNDSU9VW2EjY2NjY2NjY2NjY2LhH15dXV1dXV1bFU9JQ0NJT1VbHV1dXV1dXV1dXV1dXV1dXV1dXV1dXVsVT0lDQ0lPVRdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1UPSUNDSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUU8JQ0NJC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0kDQwVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUMAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI="},"75":{"x":1024,"y":5120,"w":43,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NBQ0hJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlHAYNJTk9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09NB0GDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTDUdBg0lPVVpbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tZE01HQYNJT1VbYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFfGVNNR0GDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dlH1lTTUdBg0lPVVthZ2xtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1rJV9ZU01HQYNJT1VbYWdtcnNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NxK2VfWVNNR0GDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl3MWtlX1lTTUdBg0lPVVthZ21zeX4+vr6+vr6+vr6+vr6+vr6+vr6+vr69N3FrZV9ZU01HQYNJT1VbYWdtc3k7e3t7e3t7e3t7e3t7e3t7e3t7e3t7ezdxa2VfWVNNR0GDSU9VW2FnbXM1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1MWtlX1lTTUdBg0lPVVthZ20vb29vb29vb29vb29vb29vb29vb29vb29vb28rZV9ZU01HQYNJT1VbYWcpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaSVfWVNNR0GDSU9VW2EjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjH1lTTUdBg0lPVVsdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0ZU01HQYNJT1UXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXVxNNR0GDSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRDUdBg0kLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0sHQYMFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRQGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQ=="},"76":{"x":1024,"y":5120,"w":43,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NBQ0hJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlHAYNJTk9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09NB0GDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTDUdBg0lPVVpbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tZE01HQYNJT1VbYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFfGVNNR0GDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dlH1lTTUdBg0lPVVthZ2xtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1rJV9ZU01HQYNJT1VbYWdtcnNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NxK2VfWVNNR0GDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl3MWtlX1lTTUdBg0lPVVthZ21zeX4+vr6+vr6+vr6+vr6+vr6+vr6+vr69N3FrZV9ZU01HQYNJT1VbYWdtc3k7e3t7e3t7e3t7e3t7e3t7e3t7e3t7ezdxa2VfWVNNR0GDSU9VW2FnbXM1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1MWtlX1lTTUdBg0lPVVthZ20vb29vb29vb29vb29vb29vb29vb29vb29vb28rZV9ZU01HQYNJT1VbYWcpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaSVfWVNNR0GDSU9VW2EjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjH1lTTUdBg0lPVVsdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0ZU01HQYNJT1UXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXVxNNR0GDSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRDUdBg0kLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0sHQYMFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRQGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQ=="},"77":{"x":1024,"y":5120,"w":43,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NBQ0hJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlHAYNJTk9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09NB0GDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTDUdBg0lPVVpbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tZE01HQYNJT1VbYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFfGVNNR0GDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dlH1lTTUdBg0lPVVthZ2xtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1rJV9ZU01HQYNJT1VbYWdtcnNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NxK2VfWVNNR0GDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl3MWtlX1lTTUdBg0lPVVthZ21zeX4+vr6+vr6+vr6+vr6+vr6+vr6+vr69N3FrZV9ZU01HQYNJT1VbYWdtc3k7e3t7e3t7e3t7e3t7e3t7e3t7e3t7ezdxa2VfWVNNR0GDSU9VW2FnbXM1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1MWtlX1lTTUdBg0lPVVthZ20vb29vb29vb29vb29vb29vb29vb29vb29vb28rZV9ZU01HQYNJT1VbYWcpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaSVfWVNNR0GDSU9VW2EjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjH1lTTUdBg0lPVVsdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0ZU01HQYNJT1UXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXVxNNR0GDSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRDUdBg0kLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0sHQYMFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRQGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQ=="},"78":{"x":1024,"y":5120,"w":54,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQwCDSElJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJBUCDSU5PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT08LRUCDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVRFLRUCDSU9VWltbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbF1FLRUCDSU9VW2BhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEdV1FLRUCDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZyNdV1FLRUCDSU9VW2FnbG1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tKWNdV1FLRUCDSU9VW2FnbXJzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3MvaWNdV1FLRUCDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eTVvaWNdV1FLRUCDSU9VW2FnbXN5fj6+vr6+vr6+vr6+vr6+vr6+vr6+vr6+vr6+vr6+vr6+u3VvaWNdV1FLRUCDSU9VW2FnbXN5O3t7e3t7e3t7e3t7e3t7e3t7e3t7e3t7e3t7e3t7e3t7enVvaWNdV1FLRUCDSU9VW2FnbXM1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXRvaWNdV1FLRUCDSU9VW2FnbS9vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29vb29uaWNdV1FLRUCDSU9VW2FnKWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaGNdV1FLRUCDSU9VW2EjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2JdV1FLRUCDSU9VWx1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1cV1FLRUCDSU9VF1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXVlFLRUCDSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVBLRUCDSQtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tKRUCDBUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA"},"79":{"x":1024,"y":5120,"w":54,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQwCDSElJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJBUCDSU5PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT08LRUCDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVRFLRUCDSU9VWltbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbF1FLRUCDSU9VW2BhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhIB+e3p6enp6dF1FLRUCDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZmOf3FrZmVlZWVlZVxFLRUCDSU9VW2FnbG1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbWzppJ/bV1TTk1NTU1NTU1ELRUCDSU9VW2FnbXJzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzcq3n4hxXUs9NjU1NTU1NTU1LBUCDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl38uzm4NrUz0pHh0dHR0dHR0dHRQCDSU9VW2FnbXN5fj6+vr6+vr6+vr6+vr6+vr6+vr6+vr03sauln5mTjYeCgYGBgYGBgYGBgYBDSU9VW2FnbXN5O3t7e3t7e3t7e3t7e3t7e3t7e3t7e3s3cWtlX1lTTUdBgAAAAAAAAAAAAAADSU9VW2FnbXM1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1MWtlX1lTTUdBgAAAAAAAAAAAAAADSU9VW2FnbS9vb29vb29vb29vb29vb29vb29vb29vb29vbytlX1lTTUdBgAAAAAAAAAAAAAADSU9VW2FnKWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWklX1lTTUdBgAAAAAAAAAAAAAADSU9VW2EjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjH1lTTUdBgAAAAAAAAAAAAAADSU9VWx1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXRlTTUdBgAAAAAAAAAAAAAADSU9VF1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1cTTUdBgAAAAAAAAAAAAAADSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRDUdBgAAAAAAAAAAAAAADSQtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSwdBgAAAAAAAAAAAAAADBUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUUBgAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQAAAAAAAAAAAAAA"},"80":{"x":1024,"y":5120,"w":54,"h":22,"c":96,"d":"CQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQwCDSElJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJBUCDSU5PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT08LRUCDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVRFLRUCDSU9VWltbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbF1FLRUCDSU9VW2BhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhIB+e3p6enp6dF1FLRUCDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZmOf3FrZmVlZWVlZVxFLRUCDSU9VW2FnbG1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbWzppJ/bV1TTk1NTU1NTU1ELRUCDSU9VW2FnbXJzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzcq3n4hxXUs9NjU1NTU1NTU1LBUCDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl38uzm4NrUz0pHh0dHR0dHR0dHRQCDSU9VW2FnbXN5fj6+vr6+vr6+vr6+vr6+vr6+vr6+vr03sauln5mTjYeCgYGBgYGBgYGBgYBDSU9VW2FnbXN5O3t7e3t7e3t7e3t7e3t7e3t7e3t7e3s3cWtlX1lTTUdBgAAAAAAAAAAAAAADSU9VW2FnbXM1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1MWtlX1lTTUdBgAAAAAAAAAAAAAADSU9VW2FnbS9vb29vb29vb29vb29vb29vb29vb29vb29vbytlX1lTTUdBgAAAAAAAAAAAAAADSU9VW2FnKWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWklX1lTTUdBgAAAAAAAAAAAAAADSU9VW2EjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjH1lTTUdBgAAAAAAAAAAAAAADSU9VWx1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXRlTTUdBgAAAAAAAAAAAAAADSU9VF1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1cTTUdBgAAAAAAAAAAAAAADSU8RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRDUdBgAAAAAAAAAAAAAADSQtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSwdBgAAAAAAAAAAAAAADBUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUUBgAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQAAAAAAAAAAAAAA"},"81":{"x":1024,"y":4096,"w":54,"h":32,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAABQ0NDQ0NDQ0NDQkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhwlJSUlJSUlIQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh00PT09PT05JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TFVVVVE9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWRtaVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV6bVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV6bVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV6bVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV6bVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV6bVU9JQ0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICBx01TWV7bVU9JQ4CAgICAgICAgICAgICAgICAgICAgIADBUVFRUVFRUVFRUVFRUVFRUVFRUVFyQ6UWl+cVlBKxoVFRUVFRUVFRUVFRUVFRUVFRUVFRECDSQtLS0tLS0tLS0tLS0tLS0tLS0tLjZGWW6DdmBMOjAtLS0tLS0tLS0tLS0tLS0tLS0tKRUCDSU8RUVFRUVFRUVFRUVFRUVFRUVFRktXZ3qLgG1cTkhFRUVFRUVFRUVFRUVFRUVFRUVBLRUCDSU9VF1dXV1dXV1dXV1dXV1dXV1dXmNqeYmaj35vZGBdXV1dXV1dXV1dXV1dXV1dXVlFLRUCDSU9VWx1dXV1dXV1dXV1dXV1dXV1dnuAjJqon5GDfHh1dXV1dXV1dXV1dXV1dXV1cV1FLRUCDSU9VW2EjY2NjY2NjY2NjY2NjY2NjpOXn626sqSZlJCNjY2NjY2NjY2NjY2NjY2JdV1FLRUCDSU9VW2FnKWlpaWlpaWlpaWlpaWlpquvtcDNxbixrKilpaWlpaWlpaWlpaWlpaGNdV1FLRUCDSU9VW2FnbS9vb29vb29vb29vb29vsPHzNTg2M7JxMC9vb29vb29vb29vb29uaWNdV1FLRUCDSU9VW2FnbXM1dXV1dXV1dXV1dXV1tvf5On07Obh3NjV1dXV1dXV1dXV1dXRvaWNdV1FLRUCDSU9VW2FnbXN5O3t7e3t7e3t7e3t7vP3/P////759PDt7e3t7e3t7e3t7enVvaWNdV1FLRUCDSU9VW2FnbXN5fj6+vr6+vr6+vr6+/z9/f39/f39/Pv6+vr6+vr6+vr6+u3VvaWNdV1FLRUCDSU9VW2FnbXN4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eTVvaWNdV1FLRUCDSU9VW2FnbXJzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3MvaWNdV1FLRUCDSU9VW2FnbG1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tKWNdV1FLRUCDSU9VW2FmZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZyNdV1FLRUCDSU9VW2BhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEdV1FLRUCDSU9VWltbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbF1FLRUCDSU9UVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVRFLRUCDSU5PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT08LRUCDSElJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJBUCCQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQwC"},"82":{"x":0,"y":4096,"w":64,"h":32,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAABQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYcJSUlJSUlJSUlJSUlJSUlJSUlHAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGHTQ9PT09PT09PT09PT09PT09NB0GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TFVVVVVVVVVVVVVVVVVVTDUdBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYdNU1kbW1tbW1tbW1tbW1tZE01HQYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGHTVNZXyFhYWFhYWFhYWFfGVNNR0GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV9lJ2dnZ2dnZ2dlH1lTTUdBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYdNU1lfZWstbW1tbW1rJV9ZU01HQYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGHTVNZX2VrcTNzc3NxK2VfWVNNR0GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABh01TWV9la3F3OXl3MWtlX1lTTUdBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgcdNU1lfZWtxd309N3FrZV9ZU01HQcCAgICAgICAgICAgICAgICAgICAgIMFRUVFRUVFRUVFRUVFRUVFRUVFRUXJDpRaYGZscnh+fnhybGZgWlROiQXFRUVFRUVFRUVFRUVFRUVFRUVFRUMDSQtLS0tLS0tLS0tLS0tLS0tLS0tLjZGWW6GnrbO5v7+5s62noZuWUY2Li0tLS0tLS0tLS0tLS0tLS0tLS0kDQ0lPEVFRUVFRUVFRUVFRUVFRUVFRUZLV2d6jqO70+v//+vTu6OOemdXS0ZFRUVFRUVFRUVFRUVFRUVFRUU8JQ0NJT1UXV1dXV1dXV1dXV1dXV1dXV1eY2p5iZyvwtjv///v2MKvnIl5amNeXV1dXV1dXV1dXV1dXV1dXV1UPSUNDSU9VWx1dXV1dXV1dXV1dXV1dXV1dnuAjJqqvdDk9///9+TQvaqajIB7dnV1dXV1dXV1dXV1dXV1dXVsVT0lDQ0lPVVsdXV1dXV1eX2Ei42NjY2NjY6Tl5+tvMzf8v/////y38y8rZ+Xk46NjY2NjY2NjY2NjY2NjY2EbVU9JQ0NJT1UXV1dXV1dXWFndIOVoaWlpaWmq6+1wM/d7v///////+7dz8C1r6umpaWlpaWlpaWlpaWlpaWchW1VPSUNDSU8RUVFRUVFRUVJUmF0h5yyvb29vsPHzNTi8P//////////8OLUzMfDvr29vb29vb29vb29vb20nYVtVT0lDQ0kLS0tLS0tLS0tMkBSZ36WrsbU1dbb3+Tp9f/////////////16eTf29bV1dXV1dXV1dXV1dXMtZ2FbVU9JQ0MFRUVFRUVFRUVFR4ySWF5kanB2eru8/f8///////////////////89/Pu7e3t7e3t7e3t7e3kzbWdhW1VPSUNAgICAgICAgICAgMVLUVddY2lvdXt+vz9/f39/f39/f39/f39/f39/f38+/r6+vr6+vr6+vr45c21nYVtVT0lDQAAAAAAAAAAAAACFS1FXXWNpb3V5OXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eHNtZ2FbVU9JQ0AAAAAAAAAAAAAAhUtRV11jaW9zM3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NybWdhW1VPSUNAAAAAAAAAAAAAAIVLUVddY2ltLW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbWxnYVtVT0lDQAAAAAAAAAAAAACFS1FXXWNnJ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZmFbVU9JQ0AAAAAAAAAAAAAAhUtRV11hIWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFgW1VPSUNAAAAAAAAAAAAAAIVLUVdbG1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1pVT0lDQAAAAAAAAAAAAACFS1FVFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVE9JQ0AAAAAAAAAAAAAAhUtPD09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09OSUNAAAAAAAAAAAAAAIVJCUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUhDQAAAAAAAAAAAAACDA0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQk="},"360":{"x":11264,"y":5120,"w":54,"h":22,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAEFAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBhAaFQoDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYQGiUvKh8VCgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGEBolLzpEPzUqHxUKAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBhAaJS86RE9ZVEo/NSofFQoDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYQGiUvOkRPWWRuaV9USj81Kh8VCgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGEBolLzpET1lkb3mDfnRpX1RKPzUqHxUKAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoVHyo1P0pUX2l0fomTk4l+dGlfVEo/NSofFQoDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGEBolLzpET1lkb3mEjpWTiX50aV9USj81Kh8VCgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYQGiUvOkRPWWRveYSOlZOJfnRpX1RKPzUqHxUKAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBhAaJS86RE9ZZG95hI6Vk4l+dGlfVEo/NSofFQoDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGEBolLzpET1lkb3mEjpWTiX50aV9USj81Kh8VCgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYQGiUvOkRPWWRveYSOk4l+dGlfVEo/NSofFQoCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBhAaJS86RE9ZZG95f3ZrYFZLQTYsIRcMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGEBolLzpET1lkamBWS0E2LCEXDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYQGiUvOkRPVUtBNiwhFwwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBhAaJS86QDYsIRcMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEGEBolKyEXDAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQYQFQwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},"2601":{"x":13248,"y":4032,"w":56,"h":46,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAQEBAQDAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIFCQ0RFRcZGhoaGhgVEw8KBgIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQULExkfJCgsLzEyMjIyMC0rJiEbFQ8IAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgkRGCIpMTc8QERHSUpKSkpIRUM+ODIsJB4UCgUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQgTHiguOD9HTlRYXF9hYmJiYmBdW1VPSkM7NCkgGAoCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQOGigzPUVNV11la3B0d3l6enp6eHVybWdhWVJJPjcqHxQIAQAAAAAAAAAAAAAAAAAAAAAAAAAHFCIuO0hSXGNtdHyDiIyPkZKSkpKQjYqEfnhwaF5USz40KBoMAgAAAAAAAAAAAAAAAAAAAAABChgnNUJOXGdyeoKLkpqgpKepqqqqqqiloZyWjod9c2tfU0g7LR8QBAAAAAAAAAAAAAAAAAAAAQsbKzlIVmJwfYeRmKGpsbe8v8HCwsLCwL25s62knZOJgHNoXE4/MSMTBAAAAAAAAAAAAAAAAAELGyw9TFtpd4ORnKevt8DHz9TX2dra2trY1dDKwryyqKCTiH1vYVNENCMSAwAAAAAAAAAAAAAACBosPU5ebnyLl6SxvMbM1t3m7O/x8vLy8vDt6OHZ0se+taidkYJ0ZlZFMyEQAQAAAAAAAAAAAAYWKDtNXm+Aj56suMbR2+Pr9fv/////////////9/Dn3NXIvbKklod3Z1VCMR0MAQAAAAAAAAABECU3SlxvgJGhscDM2ebx+v////////////////////zz6dzSxrepmYh2ZFE+LRoHAAAAAAAAAAgbL0RYa36QorLD0uDs+v/////////////////////////98efZyruqmIVzYE46JRABAAAAAAABEic8UGR5jaCyw9Tl9P//////////////////////////////+uzcy7qnlIJvWkUwGgcAAAAAAAYaMEdccYWZrcHU5fb//////////////////////////////////u3bybajjnllTzolDwEAAAAADSM5T2V7kaa5zeL1/////////////////////////////////////erYw66ZhG9aRC4YBAAAAAIVLEJYboSasMba7v//////////////////////////////////////+OPOuKSPeWNNNh8JAAAABRsySWF3jaO5z+X6////////////////////////////////////////7djDrZeBalM7IwsAAAAIHzZOZn6Vq8HY7f/////////////////////////////////////////44cqzm4NrUzsjCwAAAAkhOVFpgZmxyN/2//////////////////////////////////////////vjy7Obg2tTOyMLAAAACSE5UWmBmbHJ4fn/////////////////////////////////////////++PLs5uDa1M7IwsAAAAJITlRaYGZscnh+f/////////////////////////////////////////748uzm4NrUzsjCwAAAAkhOVFpgZmwyN71//////////////////////////////////////////vjy7Obg2tTOyMLAAAABx01TWV8k6rB1+z/////////////////////////////////////////9uDKspuDa1M7IwsAAAAFGjFIX3WMorfN4/j////////////////////////////////////////t18Gsln9pUjojCwAAAAIUKkBXbYOYrsPY7P//////////////////////////////////////9uHMuKONd2FLNR4IAAAAAAwiOU5jeY+jt8zg8v////////////////////////////////////ro1cGsl4NuWEIsFgMAAAAABhkvRVpug5ervtHi8//////////////////////////////////66djGtKGNd2NOOSMOAAAAAAABECU5TmN2iZyvwNHh8P3/////////////////////////////9+jYx7ekkoBsWEMuGgYAAAAAAAAGGS5DVWh7jp+vv87c6vf/////////////////////////+u3i1ce3ppWDcF5LOCMOAQAAAAAAAAEPIjNHWmx9jp6tvMjW4uz2/f//////////////////+O/n2c3CtKWVhHNhTz0rFwUAAAAAAAAAAAMSJjlLW2x8i5qotcLN1+Dn8fj+///////////78+zj2NHFuK6gkoRzY1JALhsKAAAAAAAAAAAAAAYYKTpLWmp5h5OhrbfCydLa4efq7e3v7u3s6ePd1c3DurKkmY1/cWJSQTAeDQEAAAAAAAAAAAAAAAgYKTlIV2ZzgI2YoquyvMPJz9LV1dfW1dTRzMa+t66knZCEeWxeUEAwHw8CAAAAAAAAAAAAAAAAAAgYJjZEUl9teIONlJ2lrLK3ur29v769vLm0r6igmY6GfW9kWEo9Lh8PAgAAAAAAAAAAAAAAAAAAAAcVIzE+S1hjbnZ+iI6Vm5+ipaWnpqWkoZ2XkYmDeW9oXE9ENyocDQIAAAAAAAAAAAAAAAAAAAAAAAUQHio4Q05YX2hxd32DiIqNjY+OjYyJhYB6c2tkWVFJOy8kFgoBAAAAAAAAAAAAAAAAAAAAAAAAAAIKGCQuOUJJU1lgZmtwcnV1d3Z1dHFuaGJdVE5EOjMoGhAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFDxkkKjQ8Q0lOU1haXV1fXl1cWVZRS0U/Ni8lHBUIAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBQ4UHiUrMTc7QEJFRUdGRURBPjk0LiggGRAGAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIDxQaHyMoKi0tLy4tLCkmIhwXEQoFAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgUIDBASFRUXFhUUEQ4LBgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQECAgMCAgIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},"2602":{"x":5952,"y":5184,"w":65,"h":45,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMFBwkMDg8RERERDg0LCAYEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBgsRFxodICMlJikpKSgmJSMfHRgTDwkFAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIJDxccIiguMjU4Oz0+QUFBQD49Ojc0LyslIBoUDAUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUOFR4mLTQ5P0VKTVBTVVZZWVlYVlVST0xHQj03MSkjGREKAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUOGCMsMz1DS1FXXWJlaGttbnFxcXBubWpnZF9aVE5IQDkvKB8UCgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIOGCMtOEJJUltiaG50en2Ag4WGiYmJiIaFgn97d3JsZl5XTkY+NCkfFAcBAAAAAAAAAAAAAAAAAAAAAAAAAAAHEyAtOENNWGBocniAhouRlZibnZ6hoaGgnp2al5OPiYN9dW5kXVNJPjQnGQ4DAAAAAAAAAAAAAAAAAAAAAAACCxknM0FNWGJtd36Hj5edo6mtsLO1trm5ubi2tbKvq6agm5OMg3pzaF5TSDouIBIFAAAAAAAAAAAAAAAAAAAAAg0dLDlHVGJtd4KMlZymrbS6wMXIy83O0dHR0M7NysfDvriyqaKYkoh9c2hbTkEzJBUHAAAAAAAAAAAAAAAAAAIPHi8+TVtodYKMl6Gss7zEy9LY3eDj5ebp6eno5uXi39vVz8fBt6+onZOIfW9iVEY2JxcHAAAAAAAAAAAAAAACDR8wQFBgbnyJlqGst8HK0dvi6e/1+Pv9/v/////+/fr38u3m3tfNxr2yqJ2Qg3ZnWEk4KBcHAAAAAAAAAAAAAAseL0BSYXKBkJyqt8HM1uHn8fn///////////////////////z17OTc0se9saOXiXlqWkk4JhMEAAAAAAAAAAAGGCw/UGJzg5Ojsb3L1uHr9v//////////////////////////////+/Hn3NLFuKqbjHxrWkg1IxABAAAAAAAAAhElOU1gcoOVpbXE0d/r9v////////////////////////////////////zx5tjMvK2djHtpVkQxHQkAAAAAAAAIHTJGWm6Bk6W2xtfl8v/////////////////////////////////////////67N7Pv66di3hlUj0nEwIAAAAAARInPFJne4+itcfY6Pj/////////////////////////////////////////////8eDQv6yZhnJcRzIcCAAAAAAGGjBHXHGGm6/D1uj6////////////////////////////////////////////////8eDOu6aRfGdROyUPAQAAAAwiOU9le5Gmu9Dk9///////////////////////////////////////////////////79vGsZyGcFpELhcDAAAADyc/Vm6EmrDG2/D////////////////////////////////////////////////////65tC6pY94Yks0HAYAAAIVK0Nbc4uiuc/l+v/////////////////////////////////////////////////////v2cOtl4BoUDghCgAAAhUtRV11jaW91ez///////////////////////////////////////////////////////jhyrObg2tTOyMLAAACFS1FXXWNpb3V7f//////////////////////////////////////////////////////++PLs5uDa1M7IwsAAAIVLUVddYyku9Hn/f/////////////////////////////////////////////////////03sewmYFpUTkiCwAAARIpQVhwhp2yyN/0/////////////////////////////////////////////////////+rVv6mTe2RNNR0HAAAADSQ7Umh+lKq/1Oj8///////////////////////////////////////////////////038q1oIt0XkcwGQQAAAAHHTNJX3WLoLPI3O7/////////////////////////////////////////////////+ObTv6uWgGxWQCkSAQAAAAMUKkBWa3+Tp7rN3u////////////////////////////////////////////////fn18Sxnop2YUw3IQwAAAAAAAwhNkpfcoaZq73N3ez6///////////////////////////////////////////z5dbGtaOQfWlVQSwXBAAAAAAABBUqP1FkeIqbrLzL2efx/P/////////////////////////////////////47eDSw7Skk4FvXEg0IQ0AAAAAAAAACx4wQ1doeoqaqrjG0tzn8vz////////////////////////////////47ePYzL6xopODcmBNOycUAwAAAAAAAAACDyI1RlhoeYiWpLK9x9Pc5/H4//////////////////////////327ePYzcO4q56QgHFhUD4sGgcAAAAAAAAAAAAEFCU2R1dmdYORnaizvcfS2+Lr8vj+/////////////////PXu59/YzcO4rqOYin1uX08/Lx0LAQAAAAAAAAAAAAAFFSU2RVNib32Ik56osr3EzdTb4efq7e/w8fPz8PDu7Ojk3tfQyMG4rqOZjoN2aVxNPS4eDQIAAAAAAAAAAAAAAAAGFCQyQE5caHN+iJOdpq23vcTJz9LV19jZ29vY2NbU0M3HwLmyqqOZjoR5b2NVSTorHA0CAAAAAAAAAAAAAAAAAAAFEh8uO0hTXmlzfYiPmJ+mrLK3ur2/wMHDw8DAvry4tbCpo5uUjIR5b2RZT0E1KBkKAQAAAAAAAAAAAAAAAAAAAAACDRooND5JVF5ocniCiI+Vm5+ipaeoqaurqKimpKCdmJKLhH51bmRZT0Q6LyAVCAEAAAAAAAAAAAAAAAAAAAAAAAABCBQfKTU+SVNaY2tyd32Dh4qNj5CRk5OQkI6MiIWBe3RuZl9YT0Q6LyUaDwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoVHyk0PURNVFpgZmtvcnV3eHl7e3h4dnRwbmljXVdPSUA6LyUaEAYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMKFB8lLjY9Q0lOU1haXV9gYWNjYGBeXFhWUUxGQDkyKiMaEAYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCQ8ZHyUrMTY7QEJFR0hJS0tISEZEQD45NC8pIhsVDAYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQQJDxQZHyMoKi0vMDEzMzAwLiwoJiIcGBILBgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQIDBASFRcYGRsbGBgWFBAOCwYEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQECAwMEBQUEAwICAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},"2603":{"x":9696,"y":4032,"w":55,"h":44,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMFBwgJCwsLCAgFBAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMHDBEXGh0fICMjIyAfGxgTDwoFAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCQ4XHSMoLjI1Nzg7Ozo4NzMvKyYgGRIKBQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIJEx4lLTQ6QEVKTU9QU1NSUE9LR0M+Ny8pIRkPBQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgkTHigzPENLUlhdYmVnaGtramhnY19bVE5HPzguJBkPBQAAAAAAAAAAAAAAAAAAAAAAAAAABQ8dKDM9SFJaYmhvdXp9f4CDg4KAf3t3cmxkXVVOQzkuIxUJAQAAAAAAAAAAAAAAAAAAAAAABxUjMD1IUl1ncXiAhoySlZeYm5uamJeTj4mCe3NtY1lOQzYpGw4CAAAAAAAAAAAAAAAAAAABChgnN0NRXWdyfYeOl52kqq2vsLOzsrCvq6agmZKKg3huY1dJPC4gEAQAAAAAAAAAAAAAAAABCxsrOUlXZXJ9h5Kcpqy0u8HFx8jLy8rIx8O+t7CooZiNg3hrXU9BMiMTBAAAAAAAAAAAAAAAChssPUxbaniGkpynsbzDy9LZ3d/g4+Pi4N/a1c7Hv7etopiMfnFjU0Q0IxEDAAAAAAAAAAAABhgqPE5ebn2MmaexvMbR2uHp8PX3+Pv7+vj38uzl3dbNwretn5KEdWZWRDIgDwEAAAAAAAAAAhIlOUxeb4CPnq27xtHb5vH4/////////////////PPs4tfNwbOmlod3ZlNCMB0KAAAAAAAAAAseMkZabYCRobHAztvm8fv///////////////////////fs4dTHuKmZh3VjUT4qFQMAAAAAAAQWKz9TZ3uOobLD0uHv+/////////////////////////////Xn2cq7qZaFcl9KNSAMAAAAAAALITZLYHSInK/D1OX0////////////////////////////////++zcyrimk39pVUEsFgMAAAACFCpAVmqAlam90OT2///////////////////////////////////+7NrItJ6KdmBKNB8JAAAABhwySV91ip+0yt7x//////////////////////////////////////vo076qlX9pUz0lDwAAAAohOVBnfZOpv9Tp/v//////////////////////////////////////89/KtJ6IcVpDLBUCAAAPJj1VbYWcssje9P/////////////////////////////////////////p072mj3hhSTEaBQABEilBWXGJobnQ5/3/////////////////////////////////////////8dvDrJV9ZU01HQYAAhUtRV11jaW91e3///////////////////////////////////////////Xdxa2VfWVNNR0GAAIVLERcdIykvNTr///////////////////////////////////////////13cWtlX1lTTUdBgABEChAWHCIoLfO5fv/////////////////////////////////////////8NnCq5R8ZEw0HQYAAA8lPVVsgpmwxtzy////////////////////////////////////////++bRu6WOd19HMBgEAAAJIDdOZHuRqL3S5/z///////////////////////////////////////DcxrGchnBZQisUAgAABRkwRl1ziJ2yx9vv//////////////////////////////////////fjz7ynkn1nUTskDgAAAAESKD5TaH6SprrN3/D///////////////////////////////////jn1cKum4dyXUgzHQgAAAAACh80SV5xhZmsvs7f7/z///////////////////////////////bn18a0oY16ZlI9KBMCAAAAAAMUKT1QZHiKnK29zdzo9v//////////////////////////++7i1MW1pJKAbFlFMR0JAAAAAAAACRwwQ1dpeoucq7rH1eLs9//////////////////////58ujazcKzo5ODcF5LOCQQAgAAAAAAAAEPIjVHWWp6ipmns8HN1+Lp8fj//////////////fXt49zTx7muoJGCcmFPPSsXBQAAAAAAAAAABBQmN0hZaHeGk6Ctt8LL0tvi6e7w8/Pz8/Dv6+be183EvbOlmY1/b2BQPy4bCgAAAAAAAAAAAAAGFiY3R1Zkcn+NmKKttL3Ey9HW2Nvb29vY19TPyMC4rqeekoR5bF1OPy8eDQEAAAAAAAAAAAAAAAcWJTRDUV5reIONl52mrbS5vsDDw8PDwL+8t7Kpo5mPiX5xZFhKPCweDQIAAAAAAAAAAAAAAAAABhMiMD5KWGNueH+Ij5edoaaoq6urq6inpKCak4uEeXJpXU9ENykaDAIAAAAAAAAAAAAAAAAAAAAEDx0pN0NOWWJpcnh/hYqOkJOTk5OQj4yIg310bmRbVEk8LyQWCQEAAAAAAAAAAAAAAAAAAAAAAAIKFiQuOUNLU1piaG5ydnh7e3t7eHd0cGtlX1dPRD01KRsQBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAUPGSQtND1ESlBWWl5gY2NjY2BfXFhTTkhAOS8mHxUJAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQUPFh8lLTM5P0JGSEtLS0tIR0RAPDYxKiIaEAoDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMJDxYcIicqLjAzMzMzMC8sKCQfGRQLBgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDBgsQEhYYGxsbGxgXFBAMCQUCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQECAwUFBQUEAwIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},"2701":{"x":16384,"y":3072,"w":43,"h":43,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgIBAAAAAAAAAAACAgICAgICAgIBAQYOFRUVFRUVFRUVFRUVFRUVFRUVFRUSAgAAAAAAAAAADBUVFRUVFRUVDhIbJCwtLS0tLS0tLS0tLS0tLS0tLS0qFwIAAAAAAAAAAA0kLS0tLS0tKyQoMTpDRUVFRUVFRUVFRUVFRUVFRUVCLxcCAAAAAAAAAAANJTxFRUVFRUI8P0dQWV1dXV1dXV1dXV1dXV1dXV1aRy8XAgAAAAAAAAAADSU9VF1dXV1ZVFddZm91dXV1dXV1dXV1dXV1dXVyX0cvFwIAAAAAAAAAAA0lPVVsdXV1cWxvdHuFjI2NjY2NjY2NjY2NjY2Kd19HLxcCAAAAAAAAAAANJT1VbYSNjYmEh4uRm6OlpaWlpaWlpaWlpaWij3dfRy8XAgAAAAAAAAAADSU9VW2FnKShnJ+jqLC5vb29vb29vb29vb26p493X0cvFwIAAAAAAAAAAA0lPVVthZ20ubS3u8DGz9XV1dXV1dXV1dXSv6ePd19HLxcCAAAAAAAAAAANJT1VbYWdtcrMz9PY3eXs7e3t7e3t7e3q17+nj3dfRy8XAgAAAAAAAAAADSU9VW2FnbXN4Ofr8PX7////////////79e/p493X0cvFwIAAAAAAAAAAA0lPVVthZ21zeX6/////////////////+/Xv6ePd19HLxcCAAAAAAAAAAANJT1VbYWdtc3l/f/////////////////v17+nj3dfRy8XAgAAAAAAAAAADSU9VW2FnbXN5f3/////////////////79e/p493X0cvFwIAAAAAAAAAAA0lPVVthZ21zeX9/////////////////+/Xv6ePd19HLxcCAAAAAAAAAAANJT1VbYWdtc3l/f/////////////////v17+nj3dfRy8XAgAAAAAAAAAADSU9VW2FnbXN5f3/////////////////+/Xv6ePd19HLxcCAAAAAAAAAAANJT1VbYWdtc3l/P/////////////////v17+nj3dfRy8XAgAAAAAAAAAADSU9VW2FnbXN5O/v7+/v7+/v7+/v7+/v69e/p493X0cvFwIAAAAAAAAAAA0lPVVthZ21zNfX19fX19fX19fX19fX19fTv6ePd19HLxcCAAAAAAAAAAANJT1VbYWdtL+/v7+/v7+/v7+/v7+/v7+/v7unj3dfRy8XAgAAAAAAAAAADSU9VW2FnKenp6enp6enp6enp6enp6enp6eno493X0cvFwIAAAAAAAAAAA0lPVVthI+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Ld19HLxcCAAAAAAAAAAANJT1VbHd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3NfRy8XAgAAAAAAAAAADSU9VF9fX19fX19fX19fX19fX19fX19fX19fX19fW0cvFwIAAAAAAAAAAA0lPEdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dDLxcCAAAAAAAAAAANJC8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLysXAgAAAAAAAAAADBcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXEwIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="},"2702":{"x":10240,"y":4096,"w":64,"h":43,"c":96,"d":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQICAgICAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEBwoNEBMVFRcXFRQTEA0KBgMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBw0TGR4iJSgrLC0vLy0sKiglIh0YEw0HAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQUNFR0kKjA1Oj1AQ0RFR0dFREJAPTo1MCokHRUNBQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBhAaIys0O0JITVJVWFtcXV9fXVxaWFVSTUdBOzMrIxkPBgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDholLzlCSlJZX2VqbXBzdHV3d3V0cnBtamVfWFFKQTguJBkNAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHFSIuOkRPWGBocHZ8goWIi4yNj4+NjIqIhYF8dm9oYFdORDkuIRQHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEKGSg2Q05ZZG12f4aNlJmdoKOkpaenpaSioJ2Zk42GfnZtY1lOQjUnGAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAJGys6SVdjbnmDjJWdpKuxtbi7vL2/v728uri1sauknZWMg3luYlZJOioZCAAAAAAAAAAAAAAAAAAAAAAAAAAGGCo8TFxqd4OOmaKrtLvCyc3Q09TV19fV1NLQzcjCu7OropiOg3dqW0w7KRcFAAAAAAAAAAAAAAAAAAAAAAACEiY5TF5ufouYo664wcrS2eDl6Ovs7e/v7ezq6OXf2dHJwbeto5eLfW1cSzglEAEAAAAAAAAAAAAAAAAAAAAABx0yRlptf5CfrLjDzdfg6PD3/f/////////////99+/o4NfNw7erno9+bFlFMBsHAAAAAAAAAAAAAAAAAAAAAA8lPFFme4+hscDM2OPt9v7//////////////////////vbs4tfMv7CgjnplUDokDgAAAAAAAAAAAAAAAAAAAAEULENacIabsMLT4e34//////////////////////////////fs4NLBrpqFb1lCKxMBAAAAAAAAAAAAAAAAAAACFy9HX3aOpLnO4vH+/////////////////////////////////fHgzbijjHVdRS0VAgAAAAAAAAAAAAAAAAAAAhUtRFxyiJ6yxtbl8f3//////////////////////////////PHl1sWxnIdxWkMrFAEAAAAAAAAAAAAAAAAAAAEQJz5TaX6SpbXE0d3o8vv////////////////////////68efc0MS1pJF8Z1I8Jg8AAAAAAAAAAAAAAAAAAAAACR80SV1xg5OjsbzI0tzl7fX8/////////////////PTt5dvSx7ywopOCcFxIMx4IAAAAAAAAAAAAAAAAAAAAAAMUKDxPYXKCkJyos73Gz9fe5evu8PLz8/Pz8vDu6uXe1s7GvLKnm4+BcWBOOycTAgAAAAAAAAAAAAAAAAAAAAAACBsuQFBgb3yIk56nsLjAx87T1tja29vb29rY1tLNx8C4sKedk4d7bl9QPy0aBwAAAAAAAAAAAAAAAAAAAAAAAAEMHi8/Tltoc36IkZqiqrC3u77AwsPDw8PCwL67trCpopqRiH1zZ1pMPi4dCwEAAAAAAAAAAAAAAAAAAAAAAAAAAg0dLDpHU15pcnuEjJOZn6OmqKqrq6urqqimo5+ZkouDe3JoXlJGOSscDQEAAAAAAAAAAAAAAAAAAAAAAAAAAAABCxkmMz5KU11lbXV8goeLjpCSk5OTk5KQjouHgXt0bWVcU0k+MiYYCgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGEh4qND5HT1deZGpvc3Z4ent7e3t6eHZzb2pkXlZPRj00KR4SBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIKFR8oMTlAR01TV1teYGJjY2NjYmBeW1dSTUdAODAoHhQKAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMJEhoiKTA2Oz9DRkhKS0tLS0pIRkM/OzUvKSIaEgkCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFDBIYHiMnKy4wMjMzMzMyMC4rJyMeGBILBQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAcLDxMWGBobGxsbGhgWEw8LBwMBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgMEBQUFBQQDAgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}};
+  let RZ = null;
+  function rzField() { const q = RZP[AMAP()]; if (!q) return null; if (!q.a) { const b = atob(q.d), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); q.a = a; } return q; }
+  function rzDist(q, x, y) { const fx = (x - q.x) / q.c - 0.5, fy = (y - q.y) / q.c - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, w = q.w, h = q.h, a = q.a; const g = (ii, jj) => (ii < 0 || jj < 0 || ii >= w || jj >= h) ? 0 : a[jj * w + ii]; return ((g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v) * 4; }
+  function rzInside(x, y, pad) { if (!RZ || !RZ.on) return true; return rzDist(RZ.P, x, y) >= RZ.thr + (pad || 0); }
+  function rzTick(dt) {
+    const ST = STAGES[stageIdx];
+    if (village || over || !rzOn(ST)) { RZ = null; return; }
+    if (!RZ || RZ.si !== stageIdx) RZ = { si: stageIdx, on: false, tick: 0 };
+    if (transT > 0 || RZ.nop) return;
+    const K = RZ_K;
+    if (!RZ.on) {
+      if (stageT < K.show) return;
+      const q = rzField(); if (!q) { RZ.nop = 1; return; }
+      RZ.P = q; RZ.thr = 0; RZ.on = true;
+      pop(P.x, P.y - 110, '毒霧出現！會從地圖邊緣往內蔓延', '#8fdc4a', 2.2); addChat('綠色毒霧出現了！毒霧會從地圖的邊緣往內蔓延一小段就停住，不要貼著邊緣站。', 'warn');
+    }
+    if (RCB.anchor > time) RZ.hold = (RZ.hold || 0) + dt;
+    const u = Math.max(0, Math.min(1, (stageT - (RZ.hold || 0) - K.start) / (K.end - K.start))); RZ.u = u;
+    RZ.thr = K.w1 * u;
+    if (u >= 1 && !RZ.said) { RZ.said = 1; addChat('毒霧已經蓋住地圖邊緣，不會再往內了。', 'sys'); }
+    RZ.out = u > 0 && !rzInside(P.x, P.y, 0);
+    if (RCB.poison > time) { RZ.ot = 0; RZ.tick = 0.5; }
+    else if (RZ.out) {
+      RZ.ot = (RZ.ot || 0) + dt; RZ.tick -= dt;
+      if (RZ.tick <= 0) {
+        RZ.tick = 0.5; _src = '毒圈';
+        const _b = K.p0 + (K.p1 - K.p0) * u, _p = Math.min(1, _b * (1 + RZ.ot * 0.6) + Math.max(0, RZ.ot - 6) * 0.1);
+        RZ.pct = _p; hurtPlayer(P.maxhp * _p * (1 - ((P && P.st && P.st.rzRes) || 0)) * (typeof dePsnK === 'function' ? dePsnK() : 1), 1, 1);
+        if (!(RZ.wT > time)) { RZ.wT = time + 2; pop(P.x, P.y - 90, RZ.ot >= 3 ? '毒越來越強！立刻離開邊緣' : '在毒霧裡！快往地圖裡面走', RZ.ot >= 3 ? '#ff6a4a' : '#8fdc4a', 1.2); }
+      }
+    } else { RZ.ot = Math.max(0, (RZ.ot || 0) - dt * 2); RZ.tick = Math.min(RZ.tick, 0.25); }
+  }
+  function rzPaint() {
+    const q = RZ.P, sc = 8, cw = Math.ceil(q.w * q.c / sc), ch = Math.ceil(q.h * q.c / sc);
+    let cv = RZ.cv; if (!cv) { cv = RZ.cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const D = RZ.D = new Uint16Array(cw * ch); for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) D[j * cw + i] = rzDist(q, q.x + (i + 0.5) * sc, q.y + (j + 0.5) * sc); }
+    const x = cv.getContext('2d'), im = x.createImageData(cw, ch), d = im.data, thr = RZ.thr, D = RZ.D, n = cw * ch;
+    for (let p = 0; p < n; p++) { const al = (thr - D[p]) / 30; if (al <= 0) continue; const k = p * 4; d[k] = 40; d[k + 1] = 175; d[k + 2] = 60; d[k + 3] = al >= 1 ? 255 : Math.round(al * 255); }
+    x.putImageData(im, 0, 0); RZ.cvThr = thr;
+  }
+  function rzDraw() {
+    if (!RZ || !RZ.on || !(RZ.thr > 1)) return; const q = RZ.P;
+    if (RZ.cvThr == null || Math.abs(RZ.thr - RZ.cvThr) >= 3 || (RZ.u >= 1 && RZ.cvThr !== RZ.thr)) rzPaint();
+    ctx.save(); ctx.globalAlpha = 0.30 + 0.04 * Math.sin(time * 3); ctx.imageSmoothingEnabled = true; ctx.drawImage(RZ.cv, q.x, q.y, q.w * q.c, q.h * q.c); ctx.globalAlpha = 1;
+    if (RZ.out) { const e = q.c, gx = rzDist(q, P.x + e, P.y) - rzDist(q, P.x - e, P.y), gy = rzDist(q, P.x, P.y + e) - rzDist(q, P.x, P.y - e); if (gx || gy) { const a = Math.atan2(gy, gx), bx = P.x + Math.cos(a) * 70, by = P.y - 20 + Math.sin(a) * 70; ctx.translate(bx, by); ctx.rotate(a); ctx.fillStyle = 'rgba(160,255,140,0.95)'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -11); ctx.lineTo(-4, 0); ctx.lineTo(-10, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+    ctx.restore();
+  }
+  // ---- V154b/V167/V168 歐瑞與火龍窟首領 AI／全畫面紅霧雷暴 ----
+  let ORFOG = null, _orGrp = 0;
+  function orFogReset() { ORFOG = null; }
+  function orLead(m, spd) { const d = Math.hypot(P.x - m.x, P.y - m.y), t = Math.min(d / Math.max(spd, 1), 0.9), tx = P.x + PVX * t, ty = P.y + PVY * t; return Math.atan2((ty - 20) - (m.y - 24), tx - m.x); }
+  function orSpawn(m) {
+    const B = window.__ORB && window.__ORB[m.def.id]; if (!B) return;
+    if (B.bhp && m.boss) { m.hp = Math.round(m.hp * B.bhp); m.maxhp = m.hp; }
+    if (B.spd && !m.boss) m.speed *= B.spd; if (B.hp && !m.boss) { m.hp *= B.hp; m.maxhp = m.hp; }
+    if (B.role && !m.boss) { m.role = B.role; m.chcd = rnd(0.3, 1.2); }
+    if (B.far && !m.boss) m.far = true; if (B.reach) m.reach = B.reach; if (B.leap) m.leap = 1; if (B.dr) m.dr = B.dr; if (B.dodge) m.dodge = B.dodge; if (B.dash) m.dashC = 1; if (B.boom) m.boom = B.boom; if (B.fly) m.flyC = 1; if (B.kami) m.kami = B.kami; if (B.fog) m.fogB = B.fog;
+    m.orx = 1;
+    if (B.grp && !m.boss && !_orGrp) { _orGrp = 1; try { for (let i = 1; i < B.grp; i++) { const k = spawnMon(m.def, false, false, null); if (!k) break; const a = i / (B.grp - 1) * 6.283, x = m.x + Math.cos(a) * 34, y = m.y + Math.sin(a) * 22; if (walkable(x, y)) { k.x = x; k.y = y; } } } finally { _orGrp = 0; } }
+  }
+  function orTick(m, dt, dx, dy, d) {
+    if (m.flyS) {
+      m.state = 'walk';
+      if (m.flyS === 1) { m.jz = Math.min(170, (m.jz || 0) + 420 * dt); m.hp = Math.min(m.maxhp * 0.9, Math.max(1, m.hp) + m.maxhp * 0.12 * dt); if (d > 120) tryMove(m, dx / d * m.speed * 0.5 * dt, dy / d * m.speed * 0.5 * dt * 0.8); if (m.hp >= m.maxhp * 0.9) { m.flyS = 2; } }
+      else { m.jz = (m.jz || 0) - 420 * dt; if (m.jz <= 0) { m.jz = 0; m.flyS = 0; m.cd = 0.6; } }
+      return true;
+    }
+    if (m.flyC && !m.flyU && m.hp > 0 && m.hp < m.maxhp * 0.5) { m.flyU = 1; if (Math.random() < 0.5) { m.flyS = 1; m.spl = null; pop(m.x, m.y - 70, '飛上天空', '#9fe3ff', 1.0); return true; } }
+    if (m.kami) {
+      if (m.fuse != null) { m.fuse -= dt; m.state = 'walk'; if (m.fuse <= 0) { m.dead = true; m.deadT = 0; try { SND.mon(m, 'death'); } catch (e) { } } return true; }
+      if (d < 46) { m.fuse = 0.55; addZone(m.x, m.y, { k: 'slam', r: m.kami, tele: 0.55, dur: 0.3, fx: 1990 }, m.dmg * 2, m.def.name + '的自爆'); pop(m.x, m.y - 60, '！', '#ff6a6a', 0.5); return true; }
+    }
+    if (m.dashC) {
+      if (m.dashT > 0) { m.dashT -= dt; m.state = 'walk'; if (d < 52) m.dashT = 0; else tryMove(m, dx / d * m.speed * 5 * dt, dy / d * m.speed * 5 * dt * 0.8); return true; }
+      m.dcd = (m.dcd === undefined ? rnd(0.4, 1.6) : m.dcd) - dt;
+      if (m.dcd <= 0 && m.state === 'walk' && d > 170 && d < 560 && !(m.stunT > 0)) { m.dashT = 0.7; m.dcd = rnd(5, 8); pop(m.x, m.y - 60, '！', '#ff6a6a', 0.5); return true; }
+    }
+    if (m.fogB && m.boss && !ORFOG && m.hp > 0 && m.hp < m.maxhp * 0.5) { m.fgcd = (m.fgcd === undefined ? 0.6 : m.fgcd) - dt; if (m.fgcd <= 0) { orFog(m, m.fogB, '紅霧雷暴'); m.fgcd = m.fogB.cd || 15; } }
+    return false;
+  }
+  function orCast(m, s) {
+    const nm = m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : '') + '的' + s.n;
+    if (s.cdk) m[s.cdk] = time + (s.cdv || 10);
+    if (s.orc === 'proj') {
+      const n = s.n2 || 1, sp = s.spd || 340, a0 = s.lead ? orLead(m, sp) : Math.atan2((P.y - 20) - (m.y - 24), P.x - m.x), gap = s.gap || 0.12;
+      for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * gap; eprojs.push({ bs: !!m.boss, nm, x: m.x, y: m.y - 24, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rg: { gfx: s.proj, oy: s.oy || 0, ox: 0, hit: s.hit }, curse: s.curse, frz: (s.frzP && Math.random() < s.frzP) ? s.frzT : 0, frzN: '冰凍', m, hr: s.hr || 18, dmg: m.dmg * s.mul * (m.boss ? 0.8 : 1), age: 0, life: s.life || (820 / sp + 0.5), home: s.home || 0, homeT: s.homeT || 0 }); }
+    } else if (s.orc === 'spike') {
+      const t = Math.min(Math.hypot(P.x - m.x, P.y - m.y) / 480, 0.8), a = Math.atan2((P.y + PVY * t) - m.y, (P.x + PVX * t) - m.x), ux = Math.cos(a), uy = Math.sin(a);
+      for (const o of [-20, 20]) fiss.push({ bs: !!m.boss, wait: 0, line: { fx: 1801, L: 10, iv: 0.055, sp: 36 }, m, nm, x: m.x - uy * o, y: m.y + ux * o * 0.6, ux, uy, t: 0, dmg: m.dmg * s.mul, hit: false, n: 0, slow: false });
+    } else if (s.orc === 'zone3') {
+      for (let i = 0; i < 3; i++) { const a = i * 2.094 + Math.random() * 1.2, rr = i === 0 ? rnd(0, 25) : rnd(70, 130); addZone(P.x + Math.cos(a) * rr, P.y + Math.sin(a) * rr * 0.6, { k: 'fire', r: s.r || 58, tele: 0.55, dur: s.dur || 15, fx: s.fx, col: '#7fd8ff' }, m.dmg * s.mul * 0.5, nm); }
+    } else if (s.orc === 'fog') { orFog(m, s, s.n); }
+  }
+  function orFog(m, c, n) {
+    if (ORFOG) return; const S = [];
+    const _ok = (x, y) => walkable(x, y) && !(typeof rzInside === 'function' && !rzInside(x, y, 60));
+    const _line = (x, y) => { const d = Math.hypot(x - P.x, y - P.y), nn = Math.max(1, Math.ceil(d / 24)); for (let i = 1; i < nn; i++) { if (!walkable(P.x + (x - P.x) * i / nn, P.y + (y - P.y) * i / nn)) return false; } return true; };
+    const _reach = Math.max(260, Math.min(560, (P.speed || 125) * 3.6)), _pd = (x, y) => Math.hypot(x - P.x, (y - P.y) / 0.8);
+    for (let t = 0; t < 120 && !S.length; t++) { const a = Math.random() * 6.283, rr = rnd(40, 230), x = m.x + Math.cos(a) * rr, y = m.y + Math.sin(a) * rr * 0.6, d = _pd(x, y); if (!_ok(x, y) || d > _reach || (t < 80 && d < 130) || !_line(x, y)) continue; S.push({ x, y, r: 85 }); }
+    if (!S.length) { const bd = Math.hypot(m.x - P.x, m.y - P.y) || 1, ux = (m.x - P.x) / bd, uy = (m.y - P.y) / bd; for (let t = 0; t < 60 && !S.length; t++) { const rr = _reach * (0.95 - t * 0.012), a = (Math.random() - 0.5) * (t < 20 ? 0.5 : 1.6), ca = Math.cos(a), sa = Math.sin(a), x = P.x + (ux * ca - uy * sa) * rr, y = P.y + (ux * sa + uy * ca) * rr * 0.8; if (rr < 110) break; if (!_ok(x, y) || !_line(x, y)) continue; S.push({ x, y, r: 85 }); } }
+    for (let t = 0; t < 80 && !S.length; t++) { const a = Math.random() * 6.283, rr = rnd(110, 250), x = P.x + Math.cos(a) * rr, y = P.y + Math.sin(a) * rr * 0.6; if (!_ok(x, y)) continue; S.push({ x, y, r: 85 }); }
+    if (!S.length) S.push({ x: P.x, y: P.y, r: 85 });
+    ORFOG = { m, t: 0, warn: 5, dur: 10, S, pct: c.pct || 0.5, fx: c.fx || 10, snd: c.fsnd || 0, fire: (c.fx === 1794), fxT: 0, hit: false, B: [], fl: 0, nm: m.def.name + '（首領）的' + n }; m._fgC = c; m._fgN = n;
+    pop(P.x, P.y - 110, '全畫面攻擊！安全區在王的身邊，5 秒內躲進去！', '#ff5050', 2.4); addChat('「' + m.def.name + '」施放「' + n + '」！安全區在王的身邊，5 秒內躲到沒有紅霧的地方！', 'warn'); try { SND.play(363, 0.9, 0); } catch (e) { }
+  }
+  function orFogSafe(F, x, y) { for (const c of F.S) if (Math.hypot((x - c.x) / c.r, (y - c.y) / (c.r * 0.5)) <= 1) return true; return false; }
+  function orFogChain() {
+    if (over || village) return;
+    for (const m of mons) {
+      if (!m.boss || m.dead || !(m.hp > 0) || m.hp >= m.maxhp / 3 || m.flyS || m.jmp) continue;
+      let c = m._fgC, n = m._fgN;
+      if (!c) { if (m.fogB) { c = m.fogB; n = '紅霧雷暴'; } else { const sp = (typeof SPELLER !== 'undefined') ? SPELLER[m.def.id] : null, s1 = sp && Array.isArray(sp.L) ? sp.L.find(q => q && q.orc === 'fog') : null; if (s1) { c = s1; n = s1.n; } } }
+      if (!c || time < (m._fgAt || 0)) continue;
+      if (!m._fgSaid) { m._fgSaid = 1; try { addChat('「' + m.def.name + '」進入瀕死狀態，開始連續施放全畫面攻擊！', 'warn'); } catch (e) { } }
+      orFog(m, c, n); return;
+    }
+  }
+  function orFogTick(dt) {
+    const F = ORFOG; if (!F) { orFogChain(); return; }
+    if (over || village || !F.m || F.m.dead || mons.indexOf(F.m) < 0) { ORFOG = null; return; }
+    F.t += dt; F.fl = Math.max(0, F.fl - dt * 5);
+    for (let i = F.B.length - 1; i >= 0; i--) { F.B[i].t += dt; if (F.B[i].t > 0.22) F.B.splice(i, 1); }
+    if (F.t >= F.warn) {
+      if (!F.hit && !orFogSafe(F, P.x, P.y)) {
+        F.hit = true;
+        if (RCH.fogward > 0) { RCH.fogward--; pop(P.x, P.y - 90, '避雷卡擋下了！', '#8fd0ff', 1.5); rcHud(); }
+        else { _src = F.nm; hurtPlayer(P.maxhp * F.pct * (1 - ((P && P.st && P.st.fsRes) || 0)), 1); pop(P.x, P.y - 90, '被擊中！', '#ff5050', 1.2); }
+      }
+      F.fxT -= dt;
+      while (F.fxT <= 0) {
+        F.fxT += 0.055; const hw = W / 2 / ZOOM, hh = H / 2 / ZOOM; let x = 0, y = 0, ok = false;
+        for (let k = 0; k < 8 && !ok; k++) { x = P.x + (Math.random() * 2 - 1) * hw * 1.05; y = P.y + (Math.random() * 2 - 1) * hh * 1.05; ok = !orFogSafe(F, x, y); }
+        if (!ok) continue;
+        const pts = []; let px = x + rnd(-70, 70); const top = y - hh * 1.6; for (let q = 0; q <= 7; q++) { const u = q / 7; pts.push([px + (x - px) * u + (q > 0 && q < 7 ? rnd(-26, 26) : 0), top + (y - top) * u]); }
+        F.B.push({ x, y, t: 0, pts }); F.fl = Math.min(1, F.fl + 0.5);
+        try { spawnFx(F.fx, x, y + 6); } catch (e) { }
+        F.sn = (F.sn || 0) + 1; if (F.sn % 3 === 1) { try { if (F.snd) SND.play(F.snd, 0.75, 0); else SND.spell(34); } catch (e) { } } if (F.sn % 9 === 1) { try { SND.play(128, 0.6, 0); } catch (e) { } }
+      }
+    }
+    if (F.t >= F.dur) { F.m._fgAt = time + 1.2; ORFOG = null; }
+  }
+  function orFogDraw() {
+    const F = ORFOG; if (!F) return; const vw = W / ZOOM, vh = H / ZOOM;
+    ctx.save();
+    if (F.t < F.warn) {
+      const pg = F.t / F.warn, al = (0.18 + 0.26 * pg) * (0.9 + 0.1 * Math.sin(F.t * 10));
+      ctx.beginPath(); ctx.rect(P.x - vw, P.y - vh, vw * 2, vh * 2);
+      for (const c of F.S) { ctx.moveTo(c.x + c.r, c.y); ctx.ellipse(c.x, c.y, c.r, c.r * 0.5, 0, 0, Math.PI * 2); }
+      ctx.fillStyle = 'rgba(205,12,12,' + al + ')'; ctx.fill('evenodd');
+      ctx.font = 'bold 24px "Microsoft JhengHei","Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffffff';
+      const left = Math.max(0, F.warn - F.t).toFixed(1); ctx.strokeText(left, P.x, P.y - 104); ctx.fillText(left, P.x, P.y - 104);
+      {
+        const c = F.S[0], dx = c.x - P.x, dy = c.y - P.y, hx = vw / 2 - 46, hy = vh / 2 - 46;
+        if (Math.abs(dx) > hx || Math.abs(dy) > hy) {
+          const k = Math.min(hx / Math.max(1, Math.abs(dx)), hy / Math.max(1, Math.abs(dy))), ax = P.x + dx * k, ay = P.y + dy * k, an = Math.atan2(dy, dx), pu = 1 + 0.15 * Math.sin(F.t * 12);
+          ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); ctx.scale(pu, pu); ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -15); ctx.lineTo(-4, 0); ctx.lineTo(-12, 15); ctx.closePath(); ctx.fillStyle = '#7dff8a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ctx.restore();
+          ctx.font = 'bold 15px "Microsoft JhengHei","Noto Sans TC",sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#7dff8a'; ctx.strokeText('安全區', ax - Math.cos(an) * 34, ay - Math.sin(an) * 34 + 5); ctx.fillText('安全區', ax - Math.cos(an) * 34, ay - Math.sin(an) * 34 + 5);
+        }
+      }
+    } else {
+      const core = F.fire ? '255,214,120' : '226,240,255', glow = F.fire ? '255,120,30' : '120,170,255';
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+      for (const b of F.B) {
+        const a = 1 - b.t / 0.22;
+        ctx.strokeStyle = 'rgba(' + glow + ',' + (0.55 * a) + ')'; ctx.lineWidth = 11; ctx.beginPath(); b.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+        ctx.strokeStyle = 'rgba(' + core + ',' + a + ')'; ctx.lineWidth = 3.5; ctx.beginPath(); b.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+        ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1, 0.5); ctx.fillStyle = 'rgba(' + glow + ',' + (0.32 * a) + ')'; ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(' + core + ',' + (0.55 * a) + ')'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      if (F.fl > 0.02) { ctx.fillStyle = 'rgba(' + core + ',' + (0.16 * F.fl) + ')'; ctx.fillRect(P.x - vw, P.y - vh, vw * 2, vh * 2); }
+    }
+    ctx.restore();
+  }
+  // ---- V171 戰局卡片系統（圖檔走 GH_ASSETS + 'rc/'） ----
+  var RC_DEF = {
+    poison: { n: '防毒卡', d: '15 秒內在毒圈外不扣血', tier: 2, col: '#7dff8a', cond: 'rz', dur: 15 },
+    purify: { n: '淨化卡', d: '解除緩速、冰凍、詛咒，8 秒內免疫', tier: 2, col: '#fff3c0', dur: 8 },
+    stop: { n: '時停卡', d: '全場怪物停住 5 秒（首領 2 秒）', tier: 2, col: '#b9a8ff', dur: 5 },
+    clear: { n: '清場卡', d: '畫面內的小怪全滅，菁英扣一半血', tier: 3, col: '#ffb060' },
+    frenzy: { n: '狂熱卡', d: '15 秒內攻速 +50%、移動 +30%', tier: 2, col: '#ff7a6a', dur: 15 },
+    life: { n: '護命卡', d: '這一場下一次死亡時原地復活', tier: 3, col: '#ffd76a', held: 1 },
+    fogward: { n: '避雷卡', d: '擋下下一次首領的全畫面攻擊', tier: 2, col: '#8fd0ff', held: 1, cond: 'fog' },
+    seer: { n: '先知卡', d: '立刻多選 1 次強化', tier: 2, col: '#d9a8ff' },
+    reroll: { n: '重抽卡', d: '這一場選強化時可以重抽 3 次', tier: 2, col: '#7dffd0', held: 3 },
+    heal: { n: '治癒卡', d: '立刻回復 50% 生命', tier: 1, col: '#ff9ab8' },
+    swift: { n: '疾風卡', d: '20 秒內移動速度 +40%', tier: 1, col: '#8fd8ff', dur: 20 },
+    guard: { n: '堅盾卡', d: '護盾回滿，20 秒內受到的傷害 -30%', tier: 1, col: '#c9d6e6', dur: 20 },
+    exp: { n: '經驗卡', d: '30 秒內獲得的經驗 +50%', tier: 1, col: '#ffe066', dur: 30 },
+    frost: { n: '冰霜卡', d: '畫面內的怪物緩速 8 秒（首領 4 秒）', tier: 1, col: '#9fe3ff' },
+    dispel: { n: '驅散卡', d: '清掉畫面上的敵方飛行物和地面危險區', tier: 1, col: '#bff3ee' },
+    power: { n: '力量卡', d: '20 秒內傷害 +40%', tier: 2, col: '#ffa24a', dur: 20 },
+    multi: { n: '連射卡', d: '20 秒內多射 1 發（近戰多打 1 隻）', tier: 2, col: '#a8f060', dur: 20 },
+    leech: { n: '吸血卡', d: '20 秒內傷害的 5% 回成生命', tier: 2, col: '#ff5a6a', dur: 20 },
+    fire: { n: '火環卡', d: '15 秒內身邊的火環持續燒傷怪物', tier: 2, col: '#ff8a3a', dur: 15 },
+    thunder: { n: '雷擊卡', d: '15 秒內每秒落雷打 3 隻怪', tier: 2, col: '#c79bff', dur: 15 },
+    vortex: { n: '聚怪卡', d: '把周圍的小怪吸到一點困住 3 秒', tier: 2, col: '#7fa8ff', dur: 3 },
+    breaker: { n: '破甲卡', d: '20 秒內首領和菁英受到的傷害 +30%', tier: 2, col: '#ff7a5a', dur: 20 },
+    berserk: { n: '狂戰卡', d: '20 秒內傷害 +80%，但受到的傷害 +30%', tier: 2, col: '#ff4a3a', dur: 20 },
+    gambler: { n: '賭徒卡', d: '隨機觸發另一張卡的效果', tier: 2, col: '#e0b0ff' },
+    anchor: { n: '定圈卡', d: '毒霧停住 20 秒，不往內蔓延', tier: 2, col: '#7fd0ff', cond: 'rz', dur: 20 },
+    inv: { n: '無敵卡', d: '5 秒內完全不受傷', tier: 3, col: '#fff0b0', dur: 5 },
+    levelup: { n: '升級卡', d: '身上隨機一項強化直接 +1 級', tier: 3, col: '#ffc850' },
+    lucky: { n: '幸運卡', d: '接下來 3 次選強化多一個選項', tier: 3, col: '#b8f070', held: 3 },
+    giant: { n: '巨人卡', d: '這一場最大生命 +25%，並立刻補滿', tier: 3, col: '#e0b888', held: 1 }
+  };
+  var RC_RULE = { every: 60, life: 10, blink: 4, dist: [460, 760], pick: 38, tierW: { 1: 50, 2: 40, 3: 10 }, w: {} };
+  var RCG = [], RCB = {}, RCH = {}, RCS = { n: 0, boss: 0, hT: 0 }, RCI = {}, RCP = [];
+  function rcImg(k) { if (!RCI[k]) { const im = new Image(); im.src = GH_ASSETS + 'rc/rc_' + k + '.jpg?v=171'; RCI[k] = im; } return RCI[k]; }
+  function rcReset(run) { RCG = []; RCP = []; RCS = { n: 0, boss: 0, hT: 0 }; if (run) { RCB = {}; RCH = {}; try { rcHud(); } catch (e) { } } }
+  function rcStageOk() { const ST = STAGES[stageIdx]; return !!ST && !village && !over && running && RUNDIFF !== 0 && !ST.timed && !ST.cash && !ST.endless && !ST.siege && !RZ_SKIP.has(ST.mapId); }
+  function rcFogBoss() { for (const m of mons) { if (!m.boss || m.dead) continue; if (m.fogB || m._fgC) return true; const sp = (typeof SPELLER !== 'undefined') ? SPELLER[m.def.id] : null; if (sp && Array.isArray(sp.L) && sp.L.some(q => q && q.orc === 'fog')) return true; } return false; }
+  function rcCond(c) { if (c === 'rz') return rzOn(STAGES[stageIdx]) && !!(RZ && RZ.on); if (c === 'fog') return rcFogBoss(); return true; }
+  function rcChoose() {
+    const T = {};
+    for (const k in RC_DEF) { const D = RC_DEF[k]; if (!rcCond(D.cond)) continue; const w = RC_RULE.w[k] != null ? RC_RULE.w[k] : 1; if (!(w > 0)) continue; (T[D.tier] = T[D.tier] || []).push([k, w]); }
+    const tiers = Object.keys(T).filter(t => (RC_RULE.tierW[t] || 0) > 0); if (!tiers.length) return null;
+    let tot = 0; for (const t of tiers) tot += RC_RULE.tierW[t]; let r = Math.random() * tot, tt = tiers[0]; for (const t of tiers) { r -= RC_RULE.tierW[t]; if (r <= 0) { tt = t; break; } }
+    const L = T[tt]; let s = 0; for (const x of L) s += x[1]; let q = Math.random() * s; for (const x of L) { q -= x[1]; if (q <= 0) return x[0]; } return L[0][0];
+  }
+  function rcPos() {
+    const R = RC_RULE;
+    for (let t = 0; t < 120; t++) {
+      const a = Math.random() * 6.283, rr = rnd(R.dist[0], R.dist[1]) * (t > 90 ? 0.6 : 1), x = P.x + Math.cos(a) * rr, y = P.y + Math.sin(a) * rr * 0.6;
+      if (!walkable(x, y) || !rzInside(x, y, 90)) continue;
+      let ok = true; const d = Math.hypot(x - P.x, y - P.y), n = Math.max(1, Math.ceil(d / 24)); for (let i = 1; i < n && ok; i++) if (!walkable(P.x + (x - P.x) * i / n, P.y + (y - P.y) * i / n)) ok = false;
+      if (!ok && t < 70) continue; return { x, y };
+    }
+    return null;
+  }
+  function rcSpawn(key) {
+    const k = key || rcChoose(); if (!k || !RC_DEF[k]) return null; const p = rcPos(); if (!p) return null;
+    const c = { k, x: p.x, y: p.y, t: 0, ph: Math.random() * 6 }; RCG.push(c); rcImg(k); rcImg('back');
+    try { pop(P.x, P.y - 118, '出現卡片：' + RC_DEF[k].n, '#ffe9a0', 1.8); addChat('地圖上出現了「' + RC_DEF[k].n + '」！走過去碰到就能使用。（' + RC_RULE.life + ' 秒後消失）', 'sys'); SND.play(129, 0.7, 0); } catch (e) { }
+    return c;
+  }
+  function rcTake(k) {
+    const D = RC_DEF[k]; if (!D) return;
+    try { SND.play(109, 0.9, 0); spawnFx(FXMETA[744] ? 744 : 2244, P.x, P.y, true); } catch (e) { }
+    try { addChat('獲得「' + D.n + '」：' + D.d, 'sys'); } catch (e) { }
+    rcBanner(k);
+    if (k === 'poison') { RCB.poison = time + D.dur; if (RZ) { RZ.ot = 0; RZ.pct = 0; } }
+    else if (k === 'purify') { P.curseT = 0; P.frzT = 0; RCB.purify = time + D.dur; }
+    else if (k === 'stop') { RCB.stop = time + 5; RCB.stopB = time + 2; }
+    else if (k === 'clear') {
+      const hw = W / 2 / ZOOM + 40, hh = H / 2 / ZOOM + 40; let n = 0;
+      for (const m of mons.slice()) { if (m.dead || m.inv || m.boss || Math.abs(m.x - P.x) > hw || Math.abs(m.y - P.y) > hh) continue; if (m.elite) { m.hp -= m.maxhp * 0.5; m.hurtT = 0.2; if (m.hp <= 0) killMon(m); } else { m.hp = 0; killMon(m); } n++; }
+      try { pop(P.x, P.y - 96, '清場！消滅 ' + n + ' 隻', '#ffb060', 1.4); } catch (e) { }
+    }
+    else if (k === 'frenzy') { RCB.frenzy = time + D.dur; }
+    else if (k === 'life') { RCH.life = (RCH.life || 0) + 1; }
+    else if (k === 'fogward') { RCH.fogward = (RCH.fogward || 0) + 1; }
+    else if (k === 'reroll') { RCH.reroll = (RCH.reroll || 0) + 3; }
+    else if (k === 'seer') { openLevelUp(); }
+    else if (k === 'heal') { const h = P.maxhp * 0.5; P.hp = Math.min(P.maxhp, P.hp + h); try { pop(P.x, P.y - 80, '+' + Math.round(h), '#7dff9a', 1.1); } catch (e) { } }
+    else if (k === 'guard') { P.mp = P.maxmp; RCB.guard = time + D.dur; }
+    else if (k === 'frost') { const hw = W / 2 / ZOOM + 40, hh = H / 2 / ZOOM + 40; for (const m of mons) { if (m.dead || Math.abs(m.x - P.x) > hw || Math.abs(m.y - P.y) > hh) continue; m.slowT = Math.max(m.slowT || 0, m.boss ? 4 : 8); } }
+    else if (k === 'dispel') { eprojs.length = 0; zones.length = 0; try { fiss.length = 0; } catch (e) { } }
+    else if (k === 'vortex') { RCB.vortex = time + D.dur; RCB.vx = P.x; RCB.vy = P.y; }
+    else if (k === 'inv') { RCB.inv = time + D.dur; }
+    else if (k === 'levelup') {
+      let L = []; try { L = buildPool().filter(u => u && u.have > 0 && !u.form && u.key !== 'skip' && typeof u.fx === 'function'); } catch (e) { }
+      if (L.length) { const u = L[Math.floor(Math.random() * L.length)]; u.fx(P); P.ups[u.key] = u.have + 1; recalc(); try { pop(P.x, P.y - 96, u.name + ' Lv.' + u.have + ' → ' + (u.have + 1), '#ffc850', 1.8); addChat('「升級卡」：' + u.name + ' 升到 Lv.' + (u.have + 1), 'sys'); } catch (e) { } }
+      else openLevelUp();
+    }
+    else if (k === 'lucky') { RCH.lucky = (RCH.lucky || 0) + 3; }
+    else if (k === 'giant') { RCH.giant = 1; recalc(); P.hp = P.maxhp; }
+    else if (k === 'gambler') { const L = Object.keys(RC_DEF).filter(x => x !== 'gambler' && rcCond(RC_DEF[x].cond) && !(x === 'giant' && RCH.giant > 0)); const k2 = L[Math.floor(Math.random() * L.length)]; try { pop(P.x, P.y - 112, '賭徒卡 → ' + RC_DEF[k2].n + '！', '#e0b0ff', 1.8); } catch (e) { } rcTake(k2); return; }
+    else if (D.dur) { RCB[k] = time + D.dur; }
+    rcHud();
+  }
+  function rcHit(m, d, col) { if (!m || m.dead || m.inv || !(d > 0)) return; d *= rcBrk(m); m.hp -= d; m.hurtT = 0.12; try { if (OPT.dmg) pop(m.x, m.y - 44, String(Math.round(d)), col || '#ffb347', 0.6); } catch (e) { } rcLeech(d); if (m.hp <= 0) killMon(m); }
+  function rcDmg() { let k = 1; if (RCB.power > time) k *= 1.4; if (RCB.berserk > time) k *= 1.8; if (RCB.multi > time) { const c = window.__ck; if (c === 'mage' || (c === 'knight' && ckLv('k_stun') > 0)) k *= 1.25; } return k; }
+  function rcBrk(m) { return (RCB.breaker > time && m && (m.boss || m.elite)) ? 1.3 : 1; }
+  function rcIn() { return (RCB.guard > time ? 0.7 : 1) * (RCB.berserk > time ? 1.3 : 1); }
+  function rcLeech(dm) { if (!(RCB.leech > time) || !(dm > 0) || P.hp <= 0) return; const h = dm * 0.05; P.hp = Math.min(P.maxhp, P.hp + h); RCB.lA = (RCB.lA || 0) + h; if (!(RCB.lT > time) && RCB.lA >= 1) { RCB.lT = time + 0.8; try { pop(P.x, P.y - 70, '+' + Math.round(RCB.lA), '#ff5a6a', 0.7); } catch (e) { } RCB.lA = 0; } }
+  function rcAura(dt) {
+    if (RCB.fire > time) { RCB.fT = (RCB.fT || 0) - dt; if (RCB.fT <= 0) { RCB.fT = 0.5; const d = avgShot() * 0.7; for (const m of mons.slice()) { if (m.dead || m.inv) continue; if (Math.hypot(m.x - P.x, (m.y - P.y) * 1.7) <= 120) rcHit(m, d, '#ff8a3a'); } } }
+    if (RCB.thunder > time) {
+      RCB.tT = (RCB.tT || 0) - dt;
+      if (RCB.tT <= 0) {
+        RCB.tT = 1; const hw = W / 2 / ZOOM, hh = H / 2 / ZOOM, C = mons.filter(m => !m.dead && !m.inv && Math.abs(m.x - P.x) < hw && Math.abs(m.y - P.y) < hh), d = avgShot() * 2.5;
+        for (let i = 0; i < 3 && C.length; i++) { const m = C.splice(Math.floor(Math.random() * C.length), 1)[0]; try { spawnFx(10, m.x, m.y + 6); } catch (e) { } rcHit(m, d, '#c79bff'); }
+        if (C.length || true) { try { SND.spell(34); } catch (e) { } }
+      }
+    }
+  }
+  function rcShatter(c) {
+    try {
+      const bob = Math.sin(c.t * 2.4 + c.ph) * 6, cy = c.y - 62 + bob, w = 42, h = 63, NX = 4, NY = 6, t0 = performance.now();
+      for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const px = (i + 0.5) / NX - 0.5, py = (j + 0.5) / NY - 0.5, a = Math.atan2(py, px) + (Math.random() - 0.5) * 0.9, sp = 90 + Math.random() * 190; RCP.push({ k: c.k, i, j, x: c.x + px * w, y: cy + py * h, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, r: 0, vr: (Math.random() - 0.5) * 14, t0, life: 0.65 + Math.random() * 0.35 }); }
+      RCP.push({ flash: 1, x: c.x, y: cy, t0, life: 0.3, col: RC_DEF[c.k].col });
+    } catch (e) { }
+  }
+  function rcSpd() { return (RCB.frenzy > time ? 1.3 : 1) * (RCB.swift > time ? 1.4 : 1); }
+  function rcRevive() {
+    if (!(RCH.life > 0) || over) return false; RCH.life--; P.hp = P.maxhp; P.invul = Math.max(P.invul || 0, 2);
+    try { pop(P.x, P.y - 96, '護命卡發動！原地復活', '#ffd76a', 1.8); addChat('「護命卡」發動，你原地復活了！', 'warn'); spawnFx(FXMETA[744] ? 744 : 2244, P.x, P.y, true); SND.play(109, 0.9, 0); } catch (e) { }
+    rcHud(); return true;
+  }
+  function rcTick(dt) {
+    if (!rcStageOk()) { if (RCG.length) RCG = []; return; }
+    const R = RC_RULE;
+    if (stageT >= R.every * (RCS.n + 1)) { RCS.n++; rcSpawn(); }
+    for (let i = RCG.length - 1; i >= 0; i--) { const c = RCG[i]; c.t += dt; if (c.t >= R.life) { RCG.splice(i, 1); continue; } if (P.hp > 0 && Math.hypot(c.x - P.x, (c.y - P.y) * 1.5) < R.pick) { RCG.splice(i, 1); rcShatter(c); rcTake(c.k); } }
+    if (RCB.purify > time) { P.curseT = 0; P.frzT = 0; }
+    rcAura(dt);
+    RCS.hT -= dt; if (RCS.hT <= 0) { RCS.hT = 0.25; rcHud(); }
+  }
+  function rcDrawFx() {
+    if (RCP.length) {
+      const now = performance.now(), w = 42, h = 63, NX = 4, NY = 6;
+      for (let q = RCP.length - 1; q >= 0; q--) {
+        const p = RCP[q], u = (now - p.t0) / 1000; if (u >= p.life) { RCP.splice(q, 1); continue; } const k = u / p.life;
+        if (p.flash) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 30 + k * 70); g.addColorStop(0, 'rgba(255,255,255,' + (0.8 * (1 - k)) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 30 + k * 70, 0, 6.283); ctx.fill(); ctx.restore(); continue; }
+        const im = rcImg(p.k), x = p.x + p.vx * u, y = p.y + p.vy * u + 170 * u * u, pw = w / NX, ph = h / NY;
+        ctx.save(); ctx.globalAlpha = 0.85 * (1 - k) * (1 - k); ctx.translate(x, y); ctx.rotate(p.vr * u); const sc = 1 - 0.35 * k; ctx.scale(sc, sc);
+        if (im.complete && im.naturalWidth) { const sw = im.naturalWidth / NX, sh = im.naturalHeight / NY; ctx.drawImage(im, p.i * sw, p.j * sh, sw, sh, -pw / 2, -ph / 2, pw, ph); } else { ctx.fillStyle = RC_DEF[p.k].col; ctx.fillRect(-pw / 2, -ph / 2, pw, ph); }
+        ctx.restore();
+      }
+    }
+    if (RCB.fire > time) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + time * 1.6, x = P.x + Math.cos(a) * 120, y = P.y + Math.sin(a) * 120 / 1.7, r = 15 + 5 * Math.sin(time * 9 + i * 1.7); ctx.fillStyle = 'rgba(255,100,25,.42)'; ctx.beginPath(); ctx.arc(x, y - 6, r, 0, 6.283); ctx.fill(); ctx.fillStyle = 'rgba(255,220,110,.65)'; ctx.beginPath(); ctx.arc(x, y - 6, r * 0.48, 0, 6.283); ctx.fill(); } ctx.restore(); }
+    if (RCB.vortex > time) { ctx.save(); ctx.translate(RCB.vx, RCB.vy); ctx.scale(1, 0.5); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { ctx.rotate(time * 3 + i * 1.57); ctx.strokeStyle = 'rgba(120,160,255,' + (0.5 - i * 0.08) + ')'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, 40 + i * 38, 0, 3.4); ctx.stroke(); } ctx.restore(); }
+    if (RCB.inv > time) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(P.x, P.y - 24); const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 46); g.addColorStop(0, 'rgba(255,245,190,.15)'); g.addColorStop(0.8, 'rgba(255,230,140,' + (0.4 + 0.2 * Math.sin(time * 10)) + ')'); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 6.283); ctx.fill(); ctx.restore(); }
+  }
+  function rcDraw() {
+    if (village) return; rcDrawFx(); if (!RCG.length) return; const R = RC_RULE, vw = W / ZOOM, vh = H / ZOOM; let far = null, fd = 1e9;
+    for (const c of RCG) {
+      const D = RC_DEF[c.k], left = R.life - c.t, dP = Math.hypot(c.x - P.x, c.y - P.y);
+      const dx = c.x - P.x, dy = c.y - P.y; if ((Math.abs(dx) > vw / 2 - 30 || Math.abs(dy) > vh / 2 - 30) && dP < fd) { fd = dP; far = c; }
+      if (left < R.blink && Math.floor(c.t * 7) % 2 === 0) continue;
+      const bob = Math.sin(c.t * 2.4 + c.ph) * 6, cy = c.y - 62 + bob, sx = Math.cos(c.t * 2.6 + c.ph), w = 42, h = 63, ww = Math.max(2, Math.abs(sx) * w);
+      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1, 0.45); ctx.globalAlpha = 0.32 + 0.16 * Math.sin(c.t * 5); ctx.fillStyle = D.col; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 6.283); ctx.fill(); ctx.restore();
+      const im = rcImg(sx >= 0 ? c.k : 'back');
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, c.x - ww / 2, cy - h / 2, ww, h); else { ctx.fillStyle = D.col; ctx.fillRect(c.x - ww / 2, cy - h / 2, ww, h); }
+      ctx.strokeStyle = D.col; ctx.lineWidth = 1.5; ctx.strokeRect(c.x - ww / 2, cy - h / 2, ww, h);
+      ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
+      ctx.font = 'bold 14px "Microsoft JhengHei","Noto Sans TC",sans-serif'; ctx.lineWidth = 4; ctx.fillStyle = D.col; ctx.strokeText(D.n, c.x, cy - h / 2 - 9); ctx.fillText(D.n, c.x, cy - h / 2 - 9);
+      ctx.restore();
+    }
+    if (far) {
+      const D = RC_DEF[far.k], dx = far.x - P.x, dy = far.y - P.y, hx = vw / 2 - 52, hy = vh / 2 - 52, k = Math.min(hx / Math.max(1, Math.abs(dx)), hy / Math.max(1, Math.abs(dy))), ax = P.x + dx * k, ay = P.y + dy * k, an = Math.atan2(dy, dx), pu = 1 + 0.15 * Math.sin(time * 10);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); ctx.scale(pu, pu); ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -15); ctx.lineTo(-4, 0); ctx.lineTo(-12, 15); ctx.closePath(); ctx.fillStyle = '#ffd76a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 14px "Microsoft JhengHei","Noto Sans TC",sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#ffd76a'; const tx = ax - Math.cos(an) * 40, ty = ay - Math.sin(an) * 40 + 5; ctx.strokeText(D.n, tx, ty); ctx.fillText(D.n, tx, ty); ctx.restore();
+    }
+  }
+  function rcBanner(k) {
+    try {
+      const D = RC_DEF[k]; let el = document.getElementById('rcBan');
+      if (!el) { el = document.createElement('div'); el.id = 'rcBan'; el.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:40;pointer-events:none;text-align:center;transition:opacity .5s;opacity:0;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif'; document.body.appendChild(el); }
+      el.innerHTML = '<div style="display:inline-block;background:rgba(10,8,4,.72);border:2px solid ' + D.col + ';border-radius:10px;padding:10px 26px 12px;box-shadow:0 0 22px ' + D.col + '"><div style="font-size:26px;font-weight:bold;color:' + D.col + ';text-shadow:0 0 4px #000,0 2px 3px #000">' + D.n + '</div><div style="font-size:17px;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000;margin-top:4px">' + D.d + '</div></div>';
+      el.style.opacity = '1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+    } catch (e) { }
+  }
+  function rcHud() {
+    try {
+      let el = document.getElementById('rcHud'); const on = !village && running && !over; const L = [];
+      if (on) { for (const k in RC_DEF) { const D = RC_DEF[k]; if (D.dur) { const t = (RCB[k] || 0) - time; if (t > 0) L.push([k, Math.ceil(t) + ' 秒']); } if (D.held && RCH[k] > 0) L.push([k, k === 'reroll' ? '×' + Math.max(0, (TM.reroll || 0) + RCH.reroll - (P.rerolled || 0)) : k === 'giant' ? '整場' : '×' + RCH[k]]); } }
+      if (!L.length) { if (el) el.style.display = 'none'; return; }
+      if (!el) { el = document.createElement('div'); el.id = 'rcHud'; el.style.cssText = 'position:fixed;right:8px;top:30%;z-index:29;pointer-events:none;display:flex;flex-direction:column;gap:5px;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif'; document.body.appendChild(el); }
+      const sig = L.map(x => x[0] + x[1]).join('|');
+      if (el._s !== sig) { el._s = sig; el.innerHTML = L.map(x => '<div style="display:flex;align-items:center;gap:6px;background:rgba(10,8,4,.62);border:1px solid ' + RC_DEF[x[0]].col + ';border-radius:6px;padding:3px 7px 3px 3px"><img src="' + GH_ASSETS + 'rc/rc_' + x[0] + '.jpg?v=171" style="width:24px;height:36px;border-radius:3px"><div style="line-height:1.15"><div style="font-size:12px;font-weight:bold;color:' + RC_DEF[x[0]].col + '">' + RC_DEF[x[0]].n + '</div><div style="font-size:12px;color:#fff">' + x[1] + '</div></div></div>').join(''); }
+      el.style.display = 'flex';
+    } catch (e) { }
   }
   function chargeStep(m, dx, dy, d, dt) {   // 衝鋒：鎖定→蓄力 0.75 秒（可閃避）→高速衝刺 0.5 秒→硬直
     if (m.chs === 1) { m.cht -= dt; if (m.cht <= 0) { m.chs = 2; m.cht = 0.5; m.chh = false; } return true; }
@@ -2169,7 +2670,7 @@
     };
     {
       const nd = (window.NPCDB && NPCDB[def.id]) || [def.lvl >> 1, 900, 0]; m.dB = Math.floor(nd[0] / 2) + 1 + (def.lvl < 10 ? 10 : 0); m.dL = Math.max(1, def.lvl); m.dmgK = 1; m.atkMs = nd[1];   // 原版：傷害＝隨機(0~等級-1)+力量/2+1，每次出手各骰一次
-      Object.defineProperty(m, 'dmg', { get() { return (m.dB + Math.floor(Math.random() * m.dL)) * m.dmgK; }, set(v) { } });
+      Object.defineProperty(m, 'dmg', { get() { return (m.dB + Math.floor(Math.random() * m.dL)) * m.dmgK * ((m.boss && m.bt != null) ? Math.min(m.rcap || 1e9, bossRampK(time - m.bt)) : 1); }, set(v) { } });
     }
     if (!isBoss && (RANGED[def.id] || SPELLER[def.id])) m.dmgK *= RNG_NERF;   // 會遠攻／施法的小怪：整體傷害 ×0.7（首領不受影響）
     if (def.id === 45215 && STAGES[stageIdx] && STAGES[stageIdx].mapId >= 53 && STAGES[stageIdx].mapId <= 4100 && (STAGES[stageIdx].mapId <= 56 || STAGES[stageIdx].mapId === 4100)) m.rg = { r: 340, bolt: 11736, l3: 1 };   // 奇岩：長者只放光箭，一次 3 發
@@ -2181,15 +2682,16 @@
     if (isBoss && def.hpl) { const mi = STAGES[stageIdx] && STAGES[stageIdx].mapId; m.hp = Math.round(8000 * (DVHP[mi] || 60)); }   // 敵對玩家首領血量＝該層怪物血量倍率 × 8000（我自己抓的）
     if (!isBoss) { const hk = DVHP[STAGES[stageIdx] && STAGES[stageIdx].mapId]; if (hk) m.hp *= hk; const dk = DVDMG[STAGES[stageIdx] && STAGES[stageIdx].mapId]; if (dk) m.dmgK *= dk; }   // 龍之谷地監 1F~6F：血量依樓層放大（資料庫是原版一百多點的傷害，不夠你現在的火力）
     if (!isBoss) { const dm = diffMon(); if (dm !== 1) { m.hp *= dm; m.dmgK *= dm; } }
+    if (!isBoss) { const _me = mEase(); if (_me) { if (_me.mh) m.hp *= _me.mh; if (_me.md) m.dmgK *= _me.md; } }   // V173 調弱前中期關卡
     if (elite) { const L = rollAffixes(elite); m.elite = elite; m.eAff = L; let hk = 1, dk = 1, sk = 1; L.forEach((e, i) => { const w = i ? 0.7 : 1; if (e.hp) hk += (e.hp - 1) * w; if (e.dmg) dk += (e.dmg - 1) * w; if (e.spd) sk *= 1 + (e.spd - 1) * w; }); m.hp *= hk; m.dmgK *= dk; m.speed *= sk; if (L.length > 1) m.eStar = L.length - 1; }
     if (!isBoss && !curEndless()) { const gk = monGrow(); if (gk > 1) { m.hp *= gk; m.dmgK *= monGrowD(); m.speed *= 1 + 0.05 * monStep(); } }   // 戰局每過 1 分 30 秒，新出的怪物血量 +30%、傷害 +18%、移動速度 +5%（最多 5 階）
     { const ls = lvScale(); if (ls.s > 0) { m.hp *= ls.h; m.dmgK *= ls.d; if (ls.s >= 5 && _lsMsg !== stageIdx) { _lsMsg = stageIdx; addChat('怪物感受到你的強大：依你的戰局等級（Lv.' + level + '），這張圖的怪物血量 ×' + ls.h.toFixed(1) + '、傷害 ×' + ls.d.toFixed(1) + '（會隨等級再增加）', 'warn'); } } }   // 戰局等級壓制
-    if (isBoss && !curEndless()) { const db = diffBoss(); if (db !== 1) { m.hp = Math.round(m.hp * db); m.dmgK *= db; } }
+    if (isBoss && !curEndless()) { m.bt = time; const db = diffBoss(), _me = mEase(); if (db !== 1) { m.hp = Math.round(m.hp * db); m.dmgK *= db; } if (_me && _me.bd) m.dmgK *= _me.bd; }
     { const ps = partyMonScale(); if (ps.n > 0) { m.hp = Math.round(m.hp * ps.hp); m.dmgK *= ps.dmg; } }
     m.maxhp = m.hp;
     if (BLINKER[def.id]) m.far = Math.random() < 0.5;   // 思克巴／女皇：一半遠距離放吸血鬼之吻，一半瞬移進場近戰
     if (!isBoss) { m.role = roleOv || roleOf(def); m.fs = Math.random() < 0.5 ? 1 : -1; { const r = Math.random(); m.sa = r < 0.3 ? rnd(-0.5, 0.5) : r < 0.65 ? (Math.random() < 0.5 ? 1 : -1) * rnd(0.9, 1.6) : r < 0.8 ? Math.PI + rnd(-0.6, 0.6) : rnd(-3.14, 3.14); m.sa0 = rnd(0, 6.283); m.sr = rnd(0.7, 1.3); } }   // 戰術站位：每隻怪各有自己想卡的角度
-    mons.push(m); return m;
+    mons.push(m); try { orSpawn(m); } catch (e) { } return m;
   }
 const HVIDS={45546:1,87005:1,45422:1,45487:1,45733:1};
 // HZ declared near mproj  
@@ -2331,7 +2833,7 @@ function hv(m,dt,d){
     const cap = Math.min(MON_HARD, 52 + time * 0.8) * Math.min(1, ST.dens || 1) * GQ_CAP[GQ()];
     const rate = 1.6 * (0.9 + time / 26) * (ST.dens || 1) * ((ST.rush && stageT >= ST.rush) ? 1.5 : 1);                  // 每秒（rush：關卡最後階段全部怪物混合，出怪加快）
     spawnAcc += rate * dt;
-    while (spawnAcc >= 1 && alive < cap && !P3 && !ST.nopool && !bossSpawned) {
+    while (spawnAcc >= 1 && alive < cap && !P3 && !ST.nopool && !bossSpawned && !(ST.or && waveDone)) {
       spawnAcc -= 1;
       let av; if (ST.appear) { av = pool.filter(d => (ST.appear[d.id] || 0) <= stageT); if (!av.length) av = [pool[0]]; } else { const tier = Math.min(pool.length - 1, Math.floor(stageT / ST.len * (pool.length - 3) * 1.15) + 3); av = pool.slice(0, tier + 1); }
       const def = pickDef(av);
@@ -2341,6 +2843,22 @@ function hv(m,dt,d){
     }
     if (spawnAcc > 5) spawnAcc = 5;
     if (!ST.siege && ST.boss && !bossSpawned && stageT >= ST.len) { bossSpawned = true; boss = spawnMon(ST.boss, true); if (boss) bossEntry(boss); bossAlert(ST.boss.name, ST.boss.gfx); addChat('首領「' + ST.boss.name + '」登場了！', 'warn'); }
+    if (ST.or && !ST.boss && !ST.siege && !ST.waves && !ST.timed && !bossSpawned && !waveDone && stageT >= ST.len) { waveDone = true; purgeMons(null); orNoBossClear(); }
+  }
+  function orNoBossClear() {
+    for (const g of gitems) { if (!g.dead && !g.heal && g.n > 0) { g.hold = 0; if (pickGround(g)) g.dead = true; } }
+    for (const g of gems) { if (!g.dead) { g.dead = true; giveXp(g.v); } }
+    const isLast = atRunEnd(stageIdx);
+    if (isLast) {
+      transT = 0; _stageClearedWait = true;
+      try { SND.music([9003], true); } catch (e) { }
+      addChat('本層時間到！（最後一關不會自動回村，請自行點［結算回村］或由 GM 傳送其他地圖）', 'sys');
+      showClearWin(); { const h = clearEl && clearEl.querySelector('#clrH'); if (h) h.textContent = '本層時間到！'; }
+    } else {
+      transT = 3.2; addChat('本層時間到！', 'sys');
+      if (STAGES[stageIdx + 1]) showPlace('本層時間到！', '即將前往 ' + STAGES[stageIdx + 1].name, '');
+    }
+    try { $id('bossbar').style.display = 'none'; } catch (e) { }
   }
   function evSpawnBoss(m) {   // 無限刷怪區：每 3 分鐘一隻首領，種類依時間由低階到高階（取各地圖的關主首領），血量傷害跟著無限塔的倍率走；擊殺不會結算也不會清場
     if (!_evBossL) { const seen = new Set(); _evBossL = STAGES.filter(s => s.boss && !s.boss.hpl && !s.boss.next && s.boss.acts && s.boss.acts.walk && s.boss.acts.attack && s.boss.acts.death && s.boss.hp > 0 && s.boss.id !== 45573 && !/巴風特/.test(s.boss.name) && !seen.has(s.boss.id) && seen.add(s.boss.id)).map(s => ({ def: s.boss, src: s.mapId })).sort((a, b) => a.def.lvl - b.def.lvl || a.def.hp - b.def.hp); }
@@ -2430,7 +2948,7 @@ function hv(m,dt,d){
   function enterStage0(i) {
     if (RUNON) { const _mp = STAGES[i].mapId; if (!RUNREP.st.includes(_mp)) RUNREP.st.push(_mp); }
     transT = 0; _stageClearedWait = false; gitems = []; hideClearWin();   // 換地圖前把地上剩的收起來並清除上張圖的過關倒數
-    PHASEQ.length = 0; LINGER.length = 0; if (window.loadAnta && STAGES[i].mapId >= 35 && STAGES[i].mapId <= 37) loadAnta();
+    PHASEQ.length = 0; LINGER.length = 0; try { rcReset(0); } catch (e) { } if (typeof orFogReset === 'function') orFogReset(); if (window.loadAnta && STAGES[i].mapId >= 35 && STAGES[i].mapId <= 37) loadAnta();
     _evMinSeen = -1; _evBossN = 0; P3 = false; stageIdx = i; stageT = 0; boss = null; bossSpawned = false; spawnAcc = 0; waveN = 0; waveDone = false; siegeQ = 0; siegeAcc = 0; zones = []; HZ = []; window.__wallz = 0; campT = 0; movT = 0;
     mons = []; hidMons = []; arrows = []; mproj = []; eprojs = []; fiss = []; sarrows = []; fxs = [];
     const ST = STAGES[i]; if (ST.hpb && HPL.length) ST.boss = HPL[Math.floor(Math.random() * HPL.length)]; setMap(ST.mapId); inBattle = false; battleT = 0; SND.music(mapMusic(ST.mapId));
@@ -2591,19 +3109,26 @@ function hv(m,dt,d){
   }
   const GOLDIMG = new Image(); GOLDIMG.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAbCAYAAACEP1QvAAAEgElEQVR42s2WLXQbSRaFv5mz4DWrYl2wYIe1mBs21LCY2VDQZmvmwAxzmAwFFSYxN5uGEpOYik3BatbF+jEtcDKzu4mz45zs2a1zmvSpevdW3ft+4H+4fvoLe84/KM6rD53f35R4D77yTICqklMmxsQYPH0YOcbhuwh868D5tDMQHVIrOVSMKeK8EnagCGNhyIc9hyhsj/pqAi9tPv/2ZPDZUZgaJINLkGCyieFgmVyie1ScMWBhd1C2+/wqAj9/Dfjvc6FtKvIExkaMM5Ac4hOxHyhniWOvzFuoGovzFufsqzX/+at/Vfn4EKiuPXJhQQuMNxz6AuuFfae0M8FXFa6pKStDTNMPMdz5/i2ogveGeetwcw/iQAFGNANYlIl0GNisTwwZVt3wKqwXNV/eQB4hDWAMOCdYbxApQCElECZCUPIIpc+4NwucOYA8Z8WEMMTMpJ5fH/svMF8Ev7oomfmBeiYUApMCIhRikWKCSUmD0u+UpvHUV3NUD6QuEJLHWmGcFFUFO6LJkVLkcfunKV8Eb+sSLwOle5ZABKwFX82J8UCKAyi0c0OzuEZ1R78EiowvYdIJdYAWPK4SbeUZRxg0sto+p+XfXhLIMCAFtI3gPIgq4QQpdrTtFWL24ECCR2RH3FiqWcIIqB0RhH4DdTOik2LMCDgUB8SXU+3tRYl3QhphtVG2ayVE8DNDsyiRKmL9FRoM+0MCBGlAcBQeNELoLc1MKQyUVigKizjI4/gH0FdvnvPA/LIkxoJuFzlFiBn8IYMAOgCBdvHA29uex3dHbu4szA2qJaQZlawYk8P6kTeVYCrHqT+Qgv5nt9+/FW6vHaaqCMdE3wdiVMYREHjjYMTwsAmEfsFqFbm89lzMV+S8BCKqjmmCnCP9KnA4RMIAx/is+Tdr+/3CM/MjrgTjPr1KgjgIU8p0O7hctFzdLIGB/faJ02HPMUSEZ5I5T5SmQDXhvGOzTey/AX5+baX6bf2e9uoe2ANPQEZVURV2fUB1wk3KchXxDn79lG7/rvn54f6CpvGUrsC6HSIGHZWUIQdht8vcPYZ/luxcGEPfrSgoSGGPdxPGFOQsaBwJp8Q6ZKwVbKVfNdx5vay5urGoWnJ07J560hBhUrwV2ptf8BX4ynB5uz9/JrBZr7EamKzncvGebvWOlMLnNoExwru7mjBGnlb5C8Odn5aG+aLiuLWMEzStkkJE80SelLq19Fuo6hLfeh7vlNsP288xzvPaUHtw3tG0C8bY4R34uiSGgr470fV7toEvKtz59989QydcNI6BltNhyawBEQ/FwHGTMNbgSo9pHR8/WK7vVv8SA6CtDaUVLq9u2WyXn5oRfOyHF2v7efMA7aKC4GECJXGKmeYXw+4pUiBU3mNaTzgq3Rru/rz5XzHsF+b+Q/OuE2QMzG6hLCtUPW9son+KWOe4mDtyLjn2kV0XuPvw4tTy0/f08/O8LmlbpWksVV2CLVAFJpjySL+OdDtlu9fvnli/xfLc1gYjCsWnSsozuOrz14cfA/ziJPPfmNH/79Y/AHbETtdqgsXdAAAAAElFTkSuQmCC';   // 金幣地上圖＝最原本的原版圖（GFX 7，31×27，保留黑框、去掉外圈白框），直接內嵌
   const GRDC = {}; function groundImg(id) { const k = window.GRD && GRD[id]; if (!k) return null; let im = GRDC[k]; if (!im) { const p = 'assets/ground/' + k + '.png'; im = watchImgMiss(new Image(), p, { source: 'groundImg' }); im.src = p; GRDC[k] = im; } return im; }
-  const ICONC = {}; function iconImg(id) { let im = ICONC[id]; if (!im) { im = new Image(); im.src = GH_ASSETS + 'icons/' + id + '.png'; ICONC[id] = im; } return im; }
+  const ICONC = {}; function iconImg(id) { let im = ICONC[id]; if (!im) { im = new Image(); im.src = GH_ASSETS + 'icons/' + ICF(id) + '.png'; ICONC[id] = im; } return im; }
   const MATK = { 40513: 1 / 3, 40499: 6.75, 40519: 12, 40507: 12, 40506: 9, 88: 7.5, 40515: 7.5, 40496: 6.75, 40494: 2.7 };   // 妖精森林製作材料掉落倍率（和伺服器 econ.js 的 MATK 一致）：初階（蘑菇汁／鬃毛／樹枝／水果）每場約 3~6 個、中階（粗糙米索莉塊／潘的角／元素石）約 2~3 個、純粹米索莉塊約 0.6 個（以一場 400 隻怪估算）
   // 已取消金幣依關卡遞減懲罰，統一改為 ×1
   function goldStageMul(i) { return 1; }
   function rollDrops(m) {
+    const _df = DIFFT[RUNDIFF] || DIFFT[1];
     const _dk = dropK() * (gmmOn() ? Math.max(0.01, GMM.dr) : 1);
-    if (m.boss) { giveLoot('', 49099, 1, m, '#ffd75e'); if (Math.random() < 0.05) giveLoot('', 40418, 1, m, '#c37bff'); }   // 首領必掉首領寶箱，5% 再掉特殊寶箱
-    else if (m.elite && Math.random() < 0.008 * _dk * (m.eAff ? m.eAff.length : 1)) giveLoot('', 41244, 1, m, '#5aa9ff');                              // 菁英怪 0.8% 掉稀有寶箱
-    else if (Math.random() < 0.005 * _dk) giveLoot('', 40737, 1, m, '#ffffff');                                       // 普通怪 0.5% 掉普通寶箱
-    if (m.boss && Math.random() < PANA_BOSS_CH) { const pid = Object.keys(PANA)[rndi(0, 5)]; giveLoot(ITEMS[pid].name, +pid, 1, m, '#9fd8ff'); }   // 萬能藥：Boss 機率掉落
-    if ((m.boss || m.elite) && Math.random() < (m.boss ? 0.25 : 0.04) * _dk) { giveLoot('純白的萬能藥', 84072, 1, m, '#e8f4ff'); }   // 純白的萬能藥（滿 10 個可點擊兌換任一萬能藥）
-    if (DOLL_ON && m.boss && Math.random() < 0.7) { const n = rndi(1, 2); dollTok += n; if (RUNON) RUNREP.dt += n; saveVill(); addChat('獲得 魔法娃娃召喚符 ×' + n, 'loot'); lootLog.push({ text: '魔法娃娃召喚符 ×' + n, t: 0 }); }
-    if (DOLL_ON && m.boss && Math.random() < 0.4 && typeof DOLLS !== 'undefined') { const left = DOLLS.filter(d => !ownDolls.includes(d.id)); if (left.length) { const d = left[Math.floor(Math.random() * left.length)]; ownDolls.push(d.id); if (RUNON) RUNREP.dolls.push(String(d.id)); saveVill(); addChat('王掉落了「' + d.name + '」！已收進魔法娃娃卡冊', 'loot'); lootLog.push({ text: d.name, t: 0 }); pop(m.x, m.y - 50, d.name, '#ffe27a', 2.4); } }
+    const _rk = (_df.rare != null ? _df.rare : 1) * (gmmOn() ? Math.max(0.01, GMM.dr) : 1);
+    const _bk = (_df.bossrw != null ? _df.bossrw : 1) * (gmmOn() ? Math.max(0.01, GMM.dr) : 1);
+    if (m.boss) {
+      const nBox = Math.max(1, Math.floor(_bk) + (Math.random() < (_bk % 1) ? 1 : 0));
+      giveLoot('', 49099, nBox, m, '#ffd75e');
+      if (Math.random() < Math.min(0.8, 0.05 * _rk)) giveLoot('', 40418, 1, m, '#c37bff');
+    }   // 首領依難度 bossrw 倍率掉首領寶箱；特殊寶箱吃 rare 倍率
+    else if (m.elite && Math.random() < 0.008 * _rk * (m.eAff ? m.eAff.length : 1)) giveLoot('', 41244, 1, m, '#5aa9ff');                              // 菁英怪掉稀有寶箱（吃 rare 倍率）
+    else if (Math.random() < 0.005 * _dk) giveLoot('', 40737, 1, m, '#ffffff');                                       // 普通怪 0.5% 掉普通寶箱（吃 drop 倍率）
+    if (m.boss && Math.random() < Math.min(0.95, PANA_BOSS_CH * _rk)) { const pid = Object.keys(PANA)[rndi(0, 5)]; giveLoot(ITEMS[pid].name, +pid, 1, m, '#9fd8ff'); }   // 萬能藥（吃 rare 倍率）
+    if ((m.boss || m.elite) && Math.random() < Math.min(0.95, (m.boss ? 0.25 * _rk : 0.04 * _dk))) { giveLoot('純白的萬能藥', 84072, 1, m, '#e8f4ff'); }   // 純白的萬能藥
+    if (DOLL_ON && m.boss && Math.random() < Math.min(1, 0.7 * _bk)) { const n = Math.max(1, Math.round(rndi(1, 2) * Math.max(1, _bk * 0.5))); dollTok += n; if (RUNON) RUNREP.dt += n; saveVill(); addChat('獲得 魔法娃娃召喚符 ×' + n, 'loot'); lootLog.push({ text: '魔法娃娃召喚符 ×' + n, t: 0 }); }
+    if (DOLL_ON && m.boss && Math.random() < Math.min(0.95, 0.4 * _rk) && typeof DOLLS !== 'undefined') { const left = DOLLS.filter(d => !ownDolls.includes(d.id)); if (left.length) { const d = left[Math.floor(Math.random() * left.length)]; ownDolls.push(d.id); if (RUNON) RUNREP.dolls.push(String(d.id)); saveVill(); addChat('王掉落了「' + d.name + '」！已收進魔法娃娃卡冊', 'loot'); lootLog.push({ text: d.name, t: 0 }); pop(m.x, m.y - 50, d.name, '#ffe27a', 2.4); } }
     if (m.def && m.def.hpl) {   // 敵對玩家首領：0.004% 掉該職業可用的 +1~6 武器、另外 0.004% 掉 +1~4 防具
       const pool = k => { const ci = CKEYS.indexOf(m.def.hcls), r = []; for (const id in ITEMS) { const d = ITEMS[id]; if (!d || d.kind !== k || NO_DROP.has(+id) || !d.name) continue; if (m.def.hcls === 'elf') { if (!d.elf) continue; } else { const u = ITEMUSE[d.id]; if (!u || u[ci] !== '1') continue; } r.push(+id); } return r; };
       for (const [k, mx] of [['weapon', 6], ['armor', 4]]) {
@@ -2822,11 +3347,12 @@ function hv(m,dt,d){
     set('green', ['orb', 'g_mpr', 'p158',                                  // 強化補血球、護盾之泉、生命之泉
       'r_spear', 'r_archer', 'r_order', 'r_morale', 'r_cmd', 'r_aim',        // 王族：護衛、擴編、號令、士氣、統御、精準
       'k_wnum', 'k_wpier', 'k_wstun', 'k_solid',                           // 騎士：劍氣數量、劍氣貫穿、衝擊劍氣、堅固防護
+      'e_wide', 'e_chain', 'e_venom', 'd_dodge', 'e_fang',                 // 黑暗妖精（V185）
       'p175', 'p174', 'p166', 'p168', 'p164',                               // 妖精：烈焰之魂、精準射擊、暴風神射、鋼鐵防護、生命的祝福
       'dmg', 'rate', 'cast', 'range',                                      // 妖精基本強化
       'm15', 'm16', 'm17', 'm22', 'm29', 'm30', 'm38']);                // 火箭、地獄之牙、極光雷電、寒冰氣息、緩速術、岩牢、極道落雷、冰錐
-    set('blue', ['k_stun', 'k_revive', 'k_iron', 'k_slayer', 'k_quake', 'k_break', 'w_bow', 'r_shark', 'k_guard', 'm_blood', 'p132', 'p149', 'p150', 'm25', 'm34']);   // 神射強化、藍色鯊魚、堅固防禦、嗜血、多重矢、風之神射、風之疾走、燃燒的火球
-    set('gold', ['m_holy', 'm53', 'm70', 'k_storm']);                                 // 聖結界、龍捲風、火風暴
+    set('blue', ['k_stun', 'k_revive', 'k_iron', 'k_slayer', 'k_quake', 'k_break', 'w_bow', 'r_shark', 'k_guard', 'm_blood', 'p132', 'p149', 'p150', 'm25', 'm34', 'd_double', 'e_burn', 'd_dash', 'e_cloud', 'e_break', 'e_blind']);   // 神射強化、藍色鯊魚、堅固防禦、嗜血、多重矢、風之神射、風之疾走、燃燒的火球、黑暗妖精藍技
+    set('gold', ['m_holy', 'm53', 'm70', 'k_storm', 'e_final', 'e_clone', 'e_hide']);                                 // 聖結界、龍捲風、火風暴、黑暗妖精金技
     set('purple', ['m74', 'm77', 'r_templar']);                                        // 流星雨、究極光裂術
     return T;
   })();
@@ -2864,7 +3390,7 @@ function hv(m,dt,d){
       pool = buildPool();
       // 變身單獨抽：每次升級有 FORM_CHANCE 機率「額外」多一張變身卡（技能固定 3 張）（顏色只在變身之間依 白65/綠25/藍5/紫3/紅2/金1 抽），其餘卡只從技能抽
       const FORM_CHANCE = 0.15, sk = pool.filter(u => !u.form), fm = pool.filter(u => u.form);
-      const NSK = 3 + TM.extra;   // 天賦「博學多聞」：技能選項 +1
+      const NSK = 3 + TM.extra + ((RCH && RCH.lucky > 0) ? 1 : 0);   // 天賦「博學多聞」＋幸運卡：技能選項 +1
       if (fm.length && sk.length && Math.random() < FORM_CHANCE) pick = drawByTier(sk, NSK).concat(drawByTier(fm, 1));   // 變身是額外第 4 張，不佔技能的位子
       else if (sk.length) pick = drawByTier(sk, NSK);
       else pick = drawByTier(fm, 3);
@@ -2884,16 +3410,16 @@ function hv(m,dt,d){
       c.insertAdjacentHTML('beforeend', u.wsrc ? '<img src="' + u.wsrc + '" style="image-rendering:pixelated" onerror="this.outerHTML=\'<span class=bd>' + u.name.slice(0, 2) + '</span>\'">' : u.sid ? '<img src="' + GH_ASSETS + 'spell/' + u.sid + '.png" onerror="this.outerHTML=\'<span class=bd>' + u.name.slice(0, 2) + '</span>\'">' : u.icon === 'u_orb' ? '<div class="orbA"></div>' : u.icon ? '<img src="' + GH_ASSETS + 'spell/' + u.icon + '.png" onerror="this.style.visibility=\'hidden\'">' : (u.form ? '' : '<span class="bd">' + u.name.slice(0, 2) + '</span>'));
       c.dataset.tip = '<b>' + u.name + '</b>' + (tier ? ' <span style="color:' + TIER_INFO[tier][1] + '">【' + TIER_INFO[tier][0] + '】</span>' : '') + '\n' + u.desc + '\n' + u.tag + '　' + (have ? ('Lv.' + have + ' → ' + (have + 1)) : ((u.icon || u.sid) ? '新學會' : (u.key === 'skip' ? '' : '新強化')));
       if (TOUCHDEV) c.insertAdjacentHTML('beforeend', '<div class="ct"><b>' + u.name + '</b><i>' + u.tag + '　' + (have ? ('Lv.' + have + ' → ' + (have + 1)) : ((u.icon || u.sid) ? '新學會' : (u.key === 'skip' ? '' : '新強化'))) + '</i><span>' + u.desc + '</span></div>');   // 手機沒有「滑過去看說明」，直立版直接把說明寫在卡片上
-      c.onclick = () => { u.fx(P); P.ups[u.key] = have + 1; recalc(); pendingLv--; hideTip(); document.getElementById('lvl').classList.add('hidden'); if (pendingLv > 0) showLevelUp(); else paused = false; };
+      c.onclick = () => { u.fx(P); P.ups[u.key] = have + 1; recalc(); pendingLv--; if (!fixedPick && RCH && RCH.lucky > 0) { RCH.lucky--; rcHud(); } hideTip(); document.getElementById('lvl').classList.add('hidden'); if (pendingLv > 0) showLevelUp(); else paused = false; };
       if (!TOUCHDEV && __ci < 9) c.insertAdjacentHTML('beforeend', '<span class="kq">' + (__ci + 1) + '</span>');
       box.appendChild(c);
     }
     {
       const old = document.getElementById('lvRe'); if (old) old.remove();
-      const left = (TM.reroll || 0) - (P.rerolled || 0);
+      const left = (TM.reroll || 0) + ((RCH && RCH.reroll) || 0) - (P.rerolled || 0);
       if (left > 0) {
         const b = document.createElement('button'); b.id = 'lvRe'; b.className = 'big'; b.textContent = (TOUCHDEV ? '' : '[R] ') + '重新抽選（剩 ' + left + ' 次）'; b.style.cssText = 'pointer-events:auto;display:block;margin:8px auto 0;padding:6px 18px';
-        b.onclick = () => { if (((TM.reroll || 0) - (P.rerolled || 0)) <= 0) return; P.rerolled = (P.rerolled || 0) + 1; hideTip(); showLevelUp(); };
+        b.onclick = () => { if (((TM.reroll || 0) + ((RCH && RCH.reroll) || 0) - (P.rerolled || 0)) <= 0) return; P.rerolled = (P.rerolled || 0) + 1; try { rcHud(); } catch (e) { } hideTip(); showLevelUp(); };
         document.getElementById('lvdlg').appendChild(b);
       }
     }
@@ -2992,6 +3518,7 @@ function hv(m,dt,d){
     }
     if (!actIsBow(T)) {   // 近戰武器：直接揮擊，不耗箭
       if (ck === 'knight' && actCkLv(T, 'k_stun') > 0) return knightStrikeActor(T, target);
+      if (ck === 'darkelf') return deStrike(target, T);
       const a = Math.atan2((target.y - 18) - (T.y - 18), target.x - T.x);
       if (T === P && window.__formNo(T) && T.form.card) SND.plr('bow');
       const mLife = ck === 'darkelf' ? 0.23 : ck === 'dk' ? 0.22 : 0.16;
@@ -3344,6 +3871,9 @@ function hv(m,dt,d){
   function update(dt) {
     time += dt;
     if (P.openPick && !village && running && !paused) { const lv = document.getElementById('lvl'); if (!lv || lv.classList.contains('hidden')) { P.openPick = 0; mageStartPick(); } }   // 【V050】法師戰局開場三選一
+    const __OBOX = (!village) && OBX.has(AMAP());
+    if (__OBOX) { for (const m of mons) { if (m.dead) { m.inv = false; m._invHp = null; continue; } m.inv = !walkable(m.x, m.y) || !!m.flyS; m._invHp = m.inv ? m.hp : null; } }
+    else { for (const m of mons) m.inv = !!m.flyS; }
     if (!village) wpnLeech(dt);
     updateBursts(dt); updateArcs(dt); meteorTick(dt); chestQueueTick();
     if (village) {
@@ -3379,17 +3909,17 @@ function hv(m,dt,d){
         if (d <= stopR) { P.dest = null; const n = P.talkNpc, alt = P.talkAlt; P.talkNpc = null; P.talkAlt = null; if (village && !npcOpen) { if (n) talkTo(n); else if (alt) openFixedNpcDialog(alt); } }
         else {
           mx = dx / d; my = dy / d / 0.8; const l = Math.hypot(mx, my); mx /= l; my /= l;
-          const ox = P.x, oy = P.y; { const cs = P.frzT > 0 ? 0 : (P.curseT > 0 ? 0.4 : 1); tryMove(P, mx * P.speed * cs * dt, my * P.speed * cs * dt * 0.8); }
+          const ox = P.x, oy = P.y; { const cs = P.frzT > 0 ? 0 : (P.curseT > 0 ? 0.4 : 1); tryMove(P, mx * P.speed * rcSpd() * cs * dt, my * P.speed * rcSpd() * cs * dt * 0.8); }
           if (Math.hypot(P.x - ox, P.y - oy) < 0.05) { P._stk = (P._stk || 0) + dt; if (P._stk > 0.3 && !MOUSE.held) { P.dest = null; clrTalk(); } } else P._stk = 0;
           // 沿著牆邊滑動（有在動但離目標越來越遠／不再靠近）也算卡住：0.7 秒沒有更靠近就放棄；走向 NPC 時已經在附近就直接對話
           if (P.dest) { if (P._dref !== P.dest) { P._dref = P.dest; P._bd = d; P._bt = 0; } else if (d < P._bd - 1.5) { P._bd = d; P._bt = 0; } else { P._bt += dt; if (P._bt > 0.7 && !MOUSE.held) { const n = P.talkNpc, alt = P.talkAlt; P.dest = null; P.talkNpc = null; P.talkAlt = null; P._dref = null; if (village && !npcOpen && d < 220) { if (n) talkTo(n); else if (alt) openFixedNpcDialog(alt); } else if (alt) alt.pauseMenu = false; } } }
           P.dir = dirFromVec(mx, my); mx = my = 0; P.moving = true;
         }
       }
-      else if (mx || my) { const l = Math.hypot(mx, my); mx /= l; my /= l; { const cs = P.frzT > 0 ? 0 : (P.curseT > 0 ? 0.4 : 1); tryMove(P, mx * P.speed * cs * dt, my * P.speed * cs * dt * 0.8); } P.dir = dirFromVec(mx, my); }
+      else if (mx || my) { const l = Math.hypot(mx, my); mx /= l; my /= l; { const cs = P.frzT > 0 ? 0 : (P.curseT > 0 ? 0.4 : 1); tryMove(P, mx * P.speed * rcSpd() * cs * dt, my * P.speed * rcSpd() * cs * dt * 0.8); } P.dir = dirFromVec(mx, my); }
       P.moving = !!(mx || my) || !!(P.dest);
       ckTick(dt);
-      P.invul = Math.max(0, P.invul - dt); if (gmmOn() && GMM.god) { P.hp = P.maxhp; P.mp = P.maxmp; } if (P.curseT > 0) P.curseT -= dt; if (P.frzT > 0) P.frzT -= dt; else if (P.frzN) P.frzN = null; eTick(dt);
+      P.invul = Math.max(0, P.invul - dt); if (gmmOn() && GMM.god) { P.hp = P.maxhp; P.mp = P.maxmp; } { const _dk = dt / (1 - ((P && P.st && P.st.dbRes) || 0)); if (P.curseT > 0) P.curseT -= _dk; if (P.frzT > 0) P.frzT -= _dk; else if (P.frzN) P.frzN = null; } eTick(dt);
       P.mp = Math.min(P.maxmp, P.mp + P.mpRegen * dt); P.skCd = Math.max(0, P.skCd - dt); P.potCd = Math.max(0, (P.potCd || 0) - dt);
       if (P.hpRegen) { const b4 = P.hp; P.hp = Math.min(P.maxhp, P.hp + P.hpRegen * dt); P._rg = (P._rg || 0) + (P.hp - b4); P._rgT = (P._rgT || 0) + dt; if (P._rg >= 1 && P._rgT >= 1.2) { pop(P.x, P.y - 60, '+' + Math.floor(P._rg), '#7dff9a', 0.9); P._rg -= Math.floor(P._rg); P._rgT = 0; } }
       for (const k in P.cd) if (P.cd[k] > 0) P.cd[k] = Math.max(0, P.cd[k] - dt);
@@ -3413,7 +3943,8 @@ function hv(m,dt,d){
         if (m.dead || a.hit.has(m)) continue;
         const dx = m.x - a.x, dy = (m.y - 18) - a.y;
         if (dx * dx + dy * dy < (m.boss ? 42 * 42 : 22 * 22)) {
-          a.hit.add(m); if (a.sure) hitFx(5826, m.x, m.y); if (rk(175, own) > 0) { m.burn = 4; m.burnD = burnDps(rk(175, own), own); } let dm = shotRollActor(own, m, a.mul, a.sure, a.ill ? 'ill' : false); if (dm <= 0) { if (OPT.miss && own === P) pop(m.x, m.y - 40, 'Miss', '#bbbbbb', 0.6); continue; } if (m.frzT > 0 && m.frzB) dm *= 1 + m.frzB; m.hp -= dm; m.hurtT = 0.12; ckLeech(dm, own); { const sp = Math.max(actWm(own).splash || 0, a.ill ? illMindSplash(own) : 0); if (sp) { let popN = 0; for (const o of mons) { if (o === m || o.dead || Math.hypot(o.x - m.x, o.y - m.y) > sp) continue; const sdm = dm * 0.5; o.hp -= sdm; o.hurtT = 0.12; if (OPT.dmg && popN < 4 && (o._spPopAt || 0) + 0.16 <= time) { o._spPopAt = time; popN++; pop(o.x, o.y - 44, String(Math.round(sdm)), a.ill ? '#d8b4ff' : '#ffd27a', 0.52); } if (o.hp <= 0) { o._lastOwn = own; killMon(o); } } if (OPT.fxMode !== 2 && BURSTS.length < 48 && (m._spFxAt || 0) + 0.14 <= time) { m._spFxAt = time; BURSTS.push({ k: 'sp', x: m.x, y: m.y - 14, t: 0, dur: 0.24, r: sp, c: a.ill ? '175,110,255' : '255,190,90' }); } } } if (a.mul > 1.5) pop(m.x, m.y - 44, String(Math.round(dm)), '#ff3b30', 0.8); else if (OPT.dmg) pop(m.x, m.y - 44, String(Math.round(dm)), a.kw ? '#ffb347' : '#ff3b30', 0.6); if (a.kw) { spawnFx(1663, m.x, m.y - 20); kwHitActor(own, m); }
+          if (m.inv) { if (!m._imT || time - m._imT > 0.6) { m._imT = time; pop(m.x, m.y - 40, '免疫', '#9fcaff', 0.5); } continue; }
+          a.hit.add(m); if (a.sure) hitFx(5826, m.x, m.y); if (rk(175, own) > 0) { m.burn = 4; m.burnD = burnDps(rk(175, own), own); } let dm = shotRollActor(own, m, a.de ? deMul(a, m, own) : a.mul, a.sure, a.ill ? 'ill' : false); if (dm <= 0) { if (OPT.miss && own === P) pop(m.x, m.y - 40, 'Miss', '#bbbbbb', 0.6); continue; } if (m.frzT > 0 && m.frzB) dm *= 1 + m.frzB; m.hp -= dm; m.hurtT = 0.12; ckLeech(dm, own); if (a.de) deHit(a, m, dm, own); { const sp = Math.max(actWm(own).splash || 0, a.ill ? illMindSplash(own) : 0); if (sp) { let popN = 0; for (const o of mons) { if (o === m || o.dead || o.inv || Math.hypot(o.x - m.x, o.y - m.y) > sp) continue; const sdm = dm * 0.5; o.hp -= sdm; o.hurtT = 0.12; if (OPT.dmg && popN < 4 && (o._spPopAt || 0) + 0.16 <= time) { o._spPopAt = time; popN++; pop(o.x, o.y - 44, String(Math.round(sdm)), a.ill ? '#d8b4ff' : '#ffd27a', 0.52); } if (o.hp <= 0) { o._lastOwn = own; killMon(o); } } if (OPT.fxMode !== 2 && BURSTS.length < 48 && (m._spFxAt || 0) + 0.14 <= time) { m._spFxAt = time; BURSTS.push({ k: 'sp', x: m.x, y: m.y - 14, t: 0, dur: 0.24, r: sp, c: a.ill ? '175,110,255' : '255,190,90' }); } } } if (a.mul > 1.5) pop(m.x, m.y - 44, String(Math.round(dm)), '#ff3b30', 0.8); else if (OPT.dmg) pop(m.x, m.y - 44, String(Math.round(dm)), a.kw ? '#ffb347' : '#ff3b30', 0.6); if (a.kw) { spawnFx(1663, m.x, m.y - 20); kwHitActor(own, m); }
           if (SKX && !a.kw && !a.melee && !a.ill && actCk(own) === 'elf') skxHit(a, m, dm);
           // 擊退已取消：怪物被打中不會被推開
           if (a.pierce > 0) { a.pierce--; } else { a.life = 0; a.done = true; }
@@ -3430,7 +3961,7 @@ function hv(m,dt,d){
     { const bm = mons.find(x => x.boss && !x.dead && x.def.id === 45573); if (bm && !P3 && bm.hp <= bm.maxhp * 0.25) { P3 = true; for (const o of mons) if (o !== bm && !o.dead) { o.dead = true; o.deadT = 0; o.hp = 0; } addChat('巴風特發怒了！其他怪物全部消失，只剩下你和巴風特的對決！', 'warn'); bossAlert('最終決戰'); } }
     for (const m of mons) {
       if (m.dead) { m.deadT += dt * 1000; continue; } _src = m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : '');
-      if (m.boss && !m.enr && m.hp > 0 && m.hp <= m.maxhp / 3) { m.enr = 1; m.dmgK *= 1.6; m.slT = 1.5; pop(m.x, m.y - 80, '狂暴！', '#ff3b30', 1.6); }   // 首領剩 1/3 血：傷害 +60%、攻擊動作與冷卻快 50%、施放技能機率 +50%
+      if (false && m.boss && !m.enr && m.hp > 0 && m.hp <= m.maxhp / 3) { m.enr = 1; m.dmgK *= 1.6; m.slT = 1.5; pop(m.x, m.y - 80, '狂暴！', '#ff3b30', 1.6); }   // V180 已關閉首領狂暴
       if (m._hq !== undefined && m.hp < m._hq - 0.01 && m.hp > 0) {
         const dd = m._hq - m.hp; let back = 0; if (hasAff(m, 'def')) back += dd * 0.5; if (P.ed && P.ed.ad > 0) back += dd * 0.25;   // 鐵甲減傷一半；被邪咒時你的傷害 −25%
         if (back > 0) m.hp = Math.min(m.maxhp, m.hp + back);
@@ -3446,6 +3977,10 @@ function hv(m,dt,d){
       m.dir = dirFromVec(dx, dy);
       if (m.boss && HVIDS[m.def.id]) { try { hv(m, dt, d); } catch (e) { } }
       if (m.elite) eliteTick(m, dt, dx, dy, d);
+      if (RCB.stop > time && (!m.boss || RCB.stopB > time)) continue;
+      if (RCB.vortex > time && !m.boss && !m.inv) { const _vx = RCB.vx - m.x, _vy = RCB.vy - m.y, _vd = Math.hypot(_vx, _vy); if (_vd < 360) { if (_vd > 30) { const _sp = Math.min(_vd - 24, 520 * dt); tryMove(m, _vx / _vd * _sp, _vy / _vd * _sp); } m.state = 'walk'; continue; } }
+      if (ORFOG && ORFOG.m === m && !m.flyS && !m.jmp) { m.state = 'walk'; m.actK = null; m.spl = null; m.chs = 0; m.dashT = 0; m.cd = Math.max(m.cd, 0.9); continue; }
+      if (m.orx && orTick(m, dt, dx, dy, d)) continue;
       if (m.jmp) {
         const J = m.jmp; J.t += dt;   // 安塔瑞斯跳躍：蓄力 0.7 秒（地上紅霧預警）→ 0.2 秒飛到玩家當時的位置落地
         if (J.t < J.w) { m.dir = dirFromVec(J.tx - m.x, J.ty - m.y); }
@@ -3463,20 +3998,21 @@ function hv(m,dt,d){
         if (!m.hitDone && m.stT >= act.hitAt * TICK) {
           m.hitDone = true; if (m.spl && m.spl.la) { castLightArrows(m); pop(m.x, m.y - 60, '光箭', '#bfe6ff', 0.8); } else if (m.spl && m.spl.fb) { castFireballs(m); pop(m.x, m.y - 60, '火球術', '#ff9a4a', 0.8); } else if (m.spl && m.spl.fiss) { castFiss(m); SND.play(128, 0.9, 150); pop(m.x, m.y - 60, '地裂術', '#ffd27a', 0.8); } else if (m.spl && m.spl.zone) { castZone(m, m.spl.zone); } else if (m.spl) {
             const s = m.spl, L = Math.hypot(mt.x - m.x, mt.y - m.y), ar = s.area || 0;
-            if (s.sm) { if (s.cdk) m[s.cdk] = time + (s.cdv || 20); if (mons.filter(x => !x.dead && !x.boss).length < 60) { summonMobs(m, s.sm, s.n2 || 4, s.hpm || 30, false); addChat(m.def.name + '使用了「' + s.n + '」！', 'warn'); } }
+            if (s.orc) { orCast(m, s); }
+            else if (s.sm) { if (s.cdk) m[s.cdk] = time + (s.cdv || 20); if (mons.filter(x => !x.dead && !x.boss).length < 60) { summonMobs(m, s.sm, s.n2 || 4, s.hpm || 30, false); addChat(m.def.name + '使用了「' + s.n + '」！', 'warn'); } }
             else if (s.line) { castLine(m, s); } else if (s.beam) { const bx = mt.x - m.x, by = (mt.y - 20) - (m.y - 24), fl = fxFile(s.beam, dirFromVec(bx, by)); if (fl != null) fxs.push({ id: s.beam, x: m.x, y: m.y - 24, t: 0, follow: false, file: fl }); if (L <= spOf(m).r + 40) { hurtSp(m, m.dmg * s.mul, mt); if (s.freeze) { mt.frzT = s.freeze; pop(mt.x, mt.y - 70, '石化', '#cfd8dc', 0.9); } } }
             else if (s.bolts) { castBolts(m, m.hp < m.maxhp / 3 ? s.bolts3 : m.hp < m.maxhp * 0.5 ? s.bolts2 : s.bolts, s.fx, 0, s.mul, s.n, false, s.rk ? { r: BOLTZ.r * s.rk, snd: s.snd, tele: s.tele || BOLTZ.tele, scr: s.scr } : null); }
-            else if (s.proj) { if (s.proj === 3705 || s.frz) SND.play(1282, 0.9, 150); const a0 = Math.atan2((mt.y - 20) - (m.y - 24), mt.x - m.x); for (const da of (s.spread || (m.boss && !s.one ? [-0.3, -0.15, 0, 0.15, 0.3] : [0]))) { const a = a0 + da; eprojs.push({ bs: !!m.boss, nm: m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : '') + '的' + s.n, x: m.x, y: m.y - 24, vx: Math.cos(a) * (s.spd || 340), vy: Math.sin(a) * (s.spd || 340), rg: { gfx: s.proj, oy: s.oy || 0, ox: s.ox || 0 }, curse: s.curse, frz: s.frz, slow: s.slow, drain: s.drain, m: m, hr: s.hr || 18, dmg: m.dmg * s.mul * (m.boss ? 0.8 : 1), age: 0, life: (s.life || (s.spd ? 1.8 : 1.3)) }); } }
+            else if (s.proj) { if (s.proj === 3705 || s.frz) SND.play(1282, 0.9, 150); const a0 = Math.atan2((mt.y - 20) - (m.y - 24), mt.x - m.x); for (const da of (s.spread || (m.boss && !s.one ? [-0.3, -0.15, 0, 0.15, 0.3] : [0]))) { const a = a0 + da; eprojs.push({ bs: !!m.boss, nm: m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : '') + '的' + s.n, x: m.x, y: m.y - 24, vx: Math.cos(a) * (s.spd || 340), vy: Math.sin(a) * (s.spd || 340), rg: { gfx: s.proj, oy: s.oy || 0, ox: s.ox || 0, hit: s.hit }, curse: s.curse, frz: s.frz, slow: s.slow, drain: s.drain, m: m, hr: s.hr || 18, dmg: m.dmg * s.mul * (m.boss ? 0.8 : 1), age: 0, life: (s.life || (s.spd ? 1.8 : 1.3)) }); } }
             else if (ar) { spawnFx(s.fx, m.x, m.y); for (const T of aliveActors()) if (Math.hypot(T.x - m.x, T.y - m.y) <= ar + 20) { hurtSp(m, m.dmg * s.mul, T); if (s.stun && !(T.frzT > 0)) { T.frzT = s.stun; T.frzN = '衝擊之暈（暈眩，無法移動）'; pop(T.x, T.y - 70, '暈眩', '#ffe27a', 0.9); } } }
             else { if (s.fr) spawnFx(s.fx, m.x + Math.cos(m.aim || 0) * 60, m.y + Math.sin(m.aim || 0) * 60, false, null, s.fd); else spawnFx(s.fx, mt.x, mt.y + 6, false, null, s.fd); if (L <= (s.rr || spOf(m).r) + 40 && (!s.cone || coneOK(m))) { hurtSp(m, m.dmg * s.mul, mt); if (s.drain) m.hp = Math.min(m.maxhp, m.hp + m.maxhp * 0.04); if (s.curse && !m.boss) { mt.curseT = 2.5; pop(mt.x, mt.y - 70, '詛咒', '#c9a7ff', 0.9); } } }
             pop(m.x, m.y - 60, s.n, '#ffd27a', 0.8); if (s.snd) SND.play(s.snd, 0.9, 150);
           } else if (m.actK === 'alt') { if (d < (m.boss ? 100 : 58)) hurtT(m, m.dmg * 1.2); } else if (m.rg && m.rg.bolt && m.def.id === 9120) { const L = Math.hypot(mt.x - m.x, mt.y - m.y); if (L > 150) { castLine(m, { line: { fx: 11736, L: 8, sp: 52, iv: 0.14 }, mul: 1.5, n: '極道落雷' }); pop(m.x, m.y - 60, '極道落雷', '#ffd27a', 0.8); } else { for (let i = 0; i < 3; i++)eprojs.push({ bs: !!m.boss, wait: i * 0.4, m, spd: 330, nm: m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : ''), x: m.x, y: m.y - 24, vx: 0, vy: 0, rg: { gfx: 11750, hit: 11752 }, dmg: m.dmg * 1.4, age: 0, life: 1.5 }); pop(m.x, m.y - 60, '龍捲風', '#cfe8ff', 0.8); } } else if (m.rg && m.rg.bolt && m.def.name === '黑長者' && Math.random() < 0.65) { castFiss(m, 5); SND.play(128, 0.9, 150); pop(m.x, m.y - 60, '火龍捲', '#ff9a4a', 0.8); } else if (m.rg && m.rg.bolt) { const L = Math.hypot(mt.x - m.x, mt.y - m.y); if (L > 150 || m.rg.l3) { castLightArrows(m); pop(m.x, m.y - 60, '光箭', '#bfe6ff', 0.8); } else { if (L <= m.rg.r + 40) { castBolts(m, 1, 11736, 11737, 1.5, '極道落雷', true); pop(m.x, m.y - 60, '極道落雷', '#ffd27a', 0.8); } } } else if (m.rg && m.rg.beam) { const bx = mt.x - m.x, by = (mt.y - 20) - (m.y - 24), L = Math.hypot(bx, by) || 1; fxs.push({ id: m.rg.beam, x: m.x, y: m.y - 24, t: 0, follow: false, file: fxFile(m.rg.beam, dirFromVec(bx, by)) }); if (L <= m.rg.r + 40) { _att = m; hitActor(mt, m.dmg * 1.5); _att = null; } }
-          else if (m.rg) { const a0 = Math.atan2((mt.y - 20) - (m.y - 24), mt.x - m.x); for (const da of (m.boss ? [-0.3, -0.15, 0, 0.15, 0.3] : (m.rg.fan ? [-0.2, 0, 0.2] : [0]))) { const a = a0 + da; eprojs.push({ bs: !!m.boss, nm: m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : ''), x: m.x, y: m.y - 24, vx: Math.cos(a) * (m.rg.arrow ? 420 : 340), vy: Math.sin(a) * (m.rg.arrow ? 420 : 340), rg: m.rg, dmg: m.dmg * (m.boss ? 0.8 : 1), age: 0, life: m.rg.r / 300 + 0.6 }); } } else if (d < (m.boss ? 100 : 58)) hurtT(m, m.dmg);
+          else if (m.rg) { const a0 = m.rg.lead ? orLead(m, 420) : Math.atan2((mt.y - 20) - (m.y - 24), mt.x - m.x); for (const da of (m.boss ? [-0.3, -0.15, 0, 0.15, 0.3] : (m.rg.fan ? [-0.2, 0, 0.2] : [0]))) { const a = a0 + da; eprojs.push({ bs: !!m.boss, nm: m.def.name + (m.boss ? '（首領）' : m.elite ? '（菁英）' : ''), x: m.x, y: m.y - 24, vx: Math.cos(a) * (m.rg.arrow ? 420 : 340), vy: Math.sin(a) * (m.rg.arrow ? 420 : 340), rg: m.rg, dmg: m.dmg * (m.boss ? 0.8 : 1), age: 0, life: m.rg.r / 300 + 0.6 }); } } else if (d < (m.boss ? 100 : (m.reach || 58))) hurtT(m, m.dmg);
         }
         if (m.stT >= act.total * TICK) { let _bk = 0; if (act.eff && !m.effDet && window.FXSEQ && FXSEQ[act.eff.g] && FXSEQ[act.eff.g].reduce((s, q) => s + q[1], 0) + act.eff.t > act.total) LINGER.push({ act, dir: m.dir, x: m.x, y: m.y, k: BOSSSCALE * (m.def.sc || 1), t0: performance.now() - act.total * TICK }); m.state = 'walk'; m.stT = 0; m.cd = _bk ? 0.8 : m.spl ? (m.spl.cone ? 3.6 : 1.6) / ((m.boss && m.hp < m.maxhp * 0.5) ? 1.5 : 1) : Math.max(0.05, ((m.atkMs || 900) - act.total * TICK) / 1000); m.actK = null; m.spl = null; }
       } else {
-        const stop = m.rg ? m.rg.r * 0.8 : (SPFAR[m.def.id] || m.far ? spOf(m).r * 0.8 : (m.boss ? 68 : 34));
-        if (d > stop) { if (!(m.stunT > 0 || m.kbT > 0) && !(!su && roleMove(m, dx, dy, d, dt))) { const bs = m.boss ? P.speed * 0.9 : m.speed, sp = bs * spdK(m); if (!village && curMapId >= 4201 && curMapId <= 4203) dvMove(m, dx, dy, d, sp, dt); else tryMove(m, dx / d * sp * dt, dy / d * sp * dt * 0.8); } m.state = 'walk'; }
+        const stop = m.rg ? m.rg.r * 0.8 : (SPFAR[m.def.id] || m.far ? spOf(m).r * 0.8 : (m.boss ? 68 : (m.reach ? m.reach * 0.75 : 34)));
+        if (d > stop) { if (!(m.stunT > 0 || m.kbT > 0) && !(!su && roleMove(m, dx, dy, d, dt))) { const bs = m.boss ? P.speed * 0.9 : m.speed, sp = bs * spdK(m); if (!village && curMapId >= 4201 && curMapId <= 4203) dvMove(m, dx, dy, d, sp, dt); else if (__OBOX) { m.x += dx / d * sp * dt; m.y += dy / d * sp * dt * 0.8; } else tryMove(m, dx / d * sp * dt, dy / d * sp * dt * 0.8); } m.state = 'walk'; }
         else if (m.rg && !m.boss && !m.rg.bolt && d < m.rg.r * 0.3) { tryMove(m, -dx / d * m.speed * 0.7 * dt, -dy / d * m.speed * 0.7 * dt * 0.8); m.state = 'walk'; }   // 遠程怪保持距離
         else if (m.cd <= 0 && m.def.acts.attack) { const _sf = SPFAR[m.def.id] || m.far; if ((_sf || (m.boss && spOf(m) && Math.random() < 0.6)) && startSpell(m, d)) { } else if (!_sf) { m.state = 'attack'; SND.mon(m, 'attack'); m.stT = 0; m.hitDone = false; m.actK = (m.def.acts.alt && Math.random() < 0.4) ? 'alt' : null; m.spl = null; } }
         if (m.boss && m.def.unaw && m.state !== 'attack' && !(m.fcd > 0) && d > 100 && d <= 420) { m.state = 'attack'; SND.mon(m, 'attack'); m.stT = 0; m.hitDone = false; m.spl = { fb: 1 }; m.actK = null; m.fcd = 1.5; }
@@ -3498,7 +4034,7 @@ function hv(m,dt,d){
           if (!m.sm1) { m.sm1 = 1; summonMobs(m, 45392, 8, 60, false); pop(m.x, m.y - 90, '召喚術', '#ffd27a', 1.2); addChat('敵對的魔法師召喚了食人妖精！', 'warn'); }
           if (!m.sm2 && m.hp <= m.maxhp * 0.5) { m.sm2 = 1; summonMobs(m, 9102, 6, 40, true); pop(m.x, m.y - 90, '召喚術', '#ffd27a', 1.2); addChat('敵對的魔法師召喚了骷髏神射手！', 'warn'); }
         }
-        if (!m.boss && SPIDERG.has(m.def.gfx) && m.state === 'walk' && !m.jmp && !m.chs && m.cd <= 0 && !m.dead) {   // 蜘蛛類：遠遠地蓄力 0.45 秒，然後高高躍起、飛過來落在你身邊（嚇人用，落地貼身才會被抓一下）
+        if (!m.boss && (SPIDERG.has(m.def.gfx) || m.leap) && m.state === 'walk' && !m.jmp && !m.chs && m.cd <= 0 && !m.dead) {   // 蜘蛛類／跳躍怪：蓄力後躍起落在玩家身邊
           m.jcd = (m.jcd === undefined ? rnd(1.5, 5) : m.jcd) - dt;
           if (m.jcd <= 0) {
             if (d >= 210 && d <= 620) {
@@ -3523,7 +4059,9 @@ function hv(m,dt,d){
     }
     updFiss(dt); updZones(dt); try { hzTick(dt); } catch (e) { }
     for (const e of eprojs) {
+      if (RCB.stop > time) continue;
       if (e.wait > 0) { e.wait -= dt; if (e.wait <= 0) { if (e.m && !e.m.dead) { const tg = raidAimTarget(e.m), a = Math.atan2((tg.y - 20) - (e.m.y - 24), tg.x - e.m.x); e.x = e.m.x; e.y = e.m.y - 24; e.vx = Math.cos(a) * e.spd; e.vy = Math.sin(a) * e.spd; } else e.life = 0; } continue; }
+      if (e.home && e.age < (e.homeT || 0.8)) { const sp = Math.hypot(e.vx, e.vy) || 1, cur = Math.atan2(e.vy, e.vx), tg = Math.atan2((P.y - 20) - e.y, P.x - e.x); let df = tg - cur; while (df > Math.PI) df -= 6.2832; while (df < -Math.PI) df += 6.2832; const mx = e.home * dt, a = cur + Math.max(-mx, Math.min(mx, df)); e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp; }
       e.x += e.vx * dt; e.y += e.vy * dt; e.age += dt; e.life -= dt;
       for (const T of aliveActors()) {
         if (Math.hypot(e.x - T.x, e.y - (T.y - 22)) < (e.hr || 18)) {
@@ -3531,7 +4069,7 @@ function hv(m,dt,d){
           if (e.slow && !e.bs) { T.curseT = Math.max(T.curseT || 0, 0.5); pop(T.x, T.y - 80, '緩速術', '#c9a8ff', 0.8); }
           if (e.drain && e.m && !e.m.dead) e.m.hp = Math.min(e.m.maxhp, e.m.hp + e.m.maxhp * 0.04);
           if (e.curse && !e.bs) { T.curseT = 2.5; pop(T.x, T.y - 70, '詛咒', '#c9a7ff', 0.9); }
-          if (e.frz) { T.frzT = Math.max(T.frzT || 0, e.frz); pop(T.x, T.y - 70, '冰矛圍籬', '#9fe3ff', 0.9); }
+          if (e.frz) { T.frzT = Math.max(T.frzT || 0, e.frz); if (e.frzN) T.frzN = e.frzN; pop(T.x, T.y - 70, e.frzN || '冰矛圍籬', '#9fe3ff', 0.9); }
           if (T === P && e.rg && (e.rg.gfx === 3705 || e.frz)) SND.play(1281, 0.9, 120);
           if (e.rg && e.rg.hit) spawnFx(e.rg.hit, T.x, T.y);
           e.life = 0; break;
@@ -3570,13 +4108,14 @@ function hv(m,dt,d){
     if (transT > 0) { transT -= dt; updateClearWin(); if (transT <= 0) { if (atRunEnd(stageIdx)) { _stageClearedWait = true; updateClearWin(); } else enterStage(stageIdx + 1); } }
     if (!village) spawnLogic(dt);
     else if (PHASEQ.length) phaseLogic(dt);
+    if (__OBOX) { for (const m of mons) { if (m.inv && !m.dead && m._invHp != null && m.hp < m._invHp) m.hp = m._invHp; } }
     if (isVillageRaid()) {
       if (P.hp <= 0 && !P._vilDown) {
         P.hp = 0; P._vilDown = true; P._vilRev = 5; P.deadT = 0; P.shooting = false; P.moving = false; P.dest = null;
         pop(P.x, P.y - 80, '倒地！(5s後噴水池復活)', '#ff9a7a', 1.5);
         addChat('你在奇岩村被首領擊倒了！（5 秒後於噴水池自動復活，無任何損失）', 'warn');
       }
-    } else if (P.hp <= 0 && !tryRevive()) endGame(false);
+    } else if (P.hp <= 0 && !rcRevive() && !tryRevive()) endGame(false);
   }
   let SCR_REV = 0;   // 這場戰局已經用過復活卷軸（進新戰局時歸零）
   function tryRevive() {   // 復活卷軸：戰局內死亡時自動用掉一張，立刻以半條血復活（每張一次）
@@ -3836,11 +4375,39 @@ function hv(m,dt,d){
       { key: 'k_slayer', name: '魔王殺手', sid: 'k_slayer', tag: '職業被動技能', max: 1, d: r => '首領出現在附近時自動發動，維持 ' + CKV.slayer.dur + ' 秒、冷卻 ' + CKV.slayer.cd + ' 秒：對首領的傷害 +' + Math.round(CKV.slayer.up * 100) + '%，首領對你的傷害 −' + Math.round(CKV.slayer.red * 100) + '%' },
       { key: 'm_blood', name: '嗜血', sid: 'k_blood', tag: '職業被動技能', max: 5, d: r => '攻擊造成傷害時，吸取玩家傷害的 ' + CKP(BLOOD.knight, r) + '% 化為自己的生命' }],
     darkelf: [
-      { key: 'd_double', name: '雙重破壞', sid: 'ck_double', tag: '職業被動技能', max: 5, d: r => '普通攻擊有機率追加一次攻擊（等級越高機率越高），傷害 ' + CKP(CKV.double.mul, r) + '%' },
+      /* 白色：常出 */
+      { key: 'e_walk', name: '行走加速', sid: 'de_walk', tag: '職業被動技能', max: 5, d: r => '移動速度 +' + Math.round(DE.walk * r * 100) + '%' },
+      { key: 'e_armor', name: '影之防護', sid: 'de_armor', tag: '職業被動技能', max: 5, d: r => '防禦 +' + r },
+      { key: 'e_str', name: '力量提升', sid: 'de_str', tag: '職業被動技能', max: 5, d: r => '普通攻擊傷害 +' + Math.round(DE.str * r * 100) + '%' },
+      { key: 'e_dex', name: '敏捷提升', sid: 'de_dex', tag: '職業被動技能', max: 5, d: r => '攻擊速度 +' + Math.round(DE.dex * r * 100) + '%' },
+      { key: 'e_anti', name: '毒性抵抗', sid: 'de_anti', tag: '職業被動技能', max: 5, d: r => '自己受到的中毒、燃燒與毒圈傷害 -' + Math.round(DE.anti * r * 100) + '%' },
+      { key: 'e_first', name: '先手', sid: 'de_first', tag: '職業被動技能', max: 5, d: r => '對生命全滿的怪，普通攻擊傷害 +' + Math.round(DE.first * r * 100) + '%' },
+      { key: 'e_low', name: '補刀', sid: 'de_low', tag: '職業被動技能', max: 5, d: r => '對生命低於 ' + Math.round(DE.lowAt * 100) + '% 的怪，普通攻擊傷害 +' + Math.round(DE.low * r * 100) + '%' },
+      { key: 'e_still', name: '潛伏', sid: 'de_still', tag: '職業被動技能', max: 5, d: r => '站著不動時，普通攻擊傷害 +' + Math.round(DE.still * r * 100) + '%' },
+      { key: 'e_run', name: '游擊', sid: 'de_run', tag: '職業被動技能', max: 5, d: r => '移動中，普通攻擊傷害 +' + Math.round(DE.run * r * 100) + '%' },
+      { key: 'e_reach', name: '伸展', sid: 'de_reach', tag: '職業被動技能', max: 5, d: r => '影刃的攻擊距離 +' + Math.round(DE.reachW * r * 100) + '%' },
+      { key: 'e_psn', name: '毒囊', sid: 'de_psn', tag: '職業被動技能', max: 5, d: r => '你造成的中毒多持續 ' + (DE.psnSec * r).toFixed(1) + ' 秒（要先有讓怪中毒的技能）' },
+      { key: 'e_elite', name: '獵殺', sid: 'de_elite', tag: '職業被動技能', max: 5, d: r => '對菁英怪與首領，普通攻擊傷害 +' + Math.round(DE.elite * r * 100) + '%' },
+      /* 綠色 */
+      { key: 'e_wide', name: '影刃範圍', sid: 'de_wide', tag: '職業普攻技能', max: 4, d: r => '影刃的攻擊距離 +' + Math.round(DE.wide.reach * r * 100) + '%，扇形更寬' },
+      { key: 'e_chain', name: '影刃連斬', sid: 'de_chain', tag: '職業普攻技能', max: 5, d: r => '影刃每次多砍 1 隻怪（共 ' + (DE.n + r) + ' 隻）' },
+      { key: 'e_venom', name: '附加劇毒', sid: 'de_venom', tag: '職業被動技能', max: 5, d: r => '普通攻擊讓怪物中毒 ' + DE.venom.sec + ' 秒，每秒造成 ' + CKP(DE.venom.dps, r) + '% 傷害，最多疊 ' + DE.venom.max + ' 層' },
       { key: 'd_dodge', name: '暗影閃避', sid: 'ck_dodge', tag: '職業被動技能', max: 5, d: r => '受到攻擊時有機率完全閃避（等級越高機率越高）' },
+      { key: 'e_fang', name: '暗影之牙', sid: 'de_fang', tag: '職業被動技能', max: 5, d: r => '對中毒的怪物，普通攻擊傷害 +' + CKP(DE.fang, r) + '%' },
+      /* 藍色 */
+      { key: 'd_double', name: '雙重破壞', sid: 'ck_double', tag: '職業被動技能', max: 5, d: r => '普通攻擊有機率追加一次攻擊（等級越高機率越高），傷害 ' + CKP(CKV.double.mul, r) + '%' },
+      { key: 'e_burn', name: '燃燒鬥志', sid: 'de_burn', tag: '職業被動技能', max: 5, d: r => '普通攻擊有機率造成 ' + DE.burn.mul + ' 倍傷害（等級越高機率越高）' },
       { key: 'd_dash', name: '暗影突襲', sid: 'ck_dash', tag: '職業主動技能', max: 5, d: r => '移動中前方 ±45°、' + CKV.dash.dist[r - 1] + ' 格內有怪（或遭石化／定身／緩速控制滿 1.5 秒）時，每 ' + CKV.dash.cd + ' 秒自動突進 ' + CKV.dash.dist[r - 1] + ' 格（突進中減傷 ' + CKP(CKV.dash.red, r) + '%，發動時自動破控並解除所有異常狀態），沿途經過周圍 ' + CKV.dash.rad[r - 1] + ' 格皆造成傷害 ×' + CKV.dash.mul[r - 1] },
-      { key: 'm_holy', name: '聖結界', sid: 'ck_holy', tag: '職業被動技能', max: 5, d: r => '被攻擊時自動展開結界 ' + HOLY.sec[r - 1] + ' 秒，期間擋下 ' + Math.round(HOLY.blk * 100) + '% 傷害，冷卻 ' + HOLY.cd + ' 秒' },
-      { key: 'm_blood', name: '嗜血', sid: 'ck_blood', tag: '職業被動技能', max: 5, d: r => '攻擊造成傷害時，吸取傷害的 ' + CKP(BLOOD.pct, r) + '% 化為自己的生命' }],
+      { key: 'e_cloud', name: '毒霧爆發', sid: 'de_cloud', tag: '職業主動技能', max: 5, d: r => '每 ' + DE.cloud.cd + ' 秒對周圍 ' + DE.cloud.rad + ' 格造成 ' + Math.round(DE.cloud.mul[r - 1] * 100) + '% 傷害並讓牠們中毒到滿層；已經中毒的怪多受 ' + Math.round(DE.cloud.bonus * 100) + '% 傷害' },
+      { key: 'e_break', name: '破壞盔甲', sid: 'de_break', tag: '職業主動技能', max: 5, d: r => '每 ' + DE.brk.cd + ' 秒讓周圍 ' + DE.brk.rad + ' 格的怪 ' + DE.brk.sec + ' 秒內受到的傷害 +' + CKP(DE.brk.amt, r) + '%（附近有首領或菁英就會放）' },
+      { key: 'e_blind', name: '暗黑盲咒', sid: 'de_blind', tag: '職業主動技能', max: 5, d: r => '被怪物包圍時，讓周圍 ' + DE.blind.rad + ' 格的怪昏睡 ' + DE.blind.sec[r - 1] + ' 秒（首領無效），冷卻 ' + DE.blind.cd + ' 秒' },
+      { key: 'm_blood', name: '嗜血', sid: 'ck_blood', tag: '職業被動技能', max: 5, d: r => '造成傷害時回復傷害量 ' + r + '% 的生命' },
+      /* 金色 */
+      { key: 'e_final', name: '會心一擊', sid: 'de_final', tag: '職業主動技能', max: 3, d: r => '每 ' + DE.final.cd[r - 1] + ' 秒斬過畫面上所有的怪，造成 ' + Math.round(DE.final.mul[r - 1] * 100) + '% 傷害；自己生命越少傷害越高（最多 3 倍）' },
+      { key: 'e_clone', name: '暗影分身', sid: 'de_clone', tag: '職業主動技能', max: 3, d: r => '每 ' + DE.clone.cd[r - 1] + ' 秒召出 ' + DE.clone.n[r - 1] + ' 個影子繞著你揮砍 ' + DE.clone.dur + ' 秒，每 ' + DE.clone.gap + ' 秒對碰到的怪造成 ' + Math.round(DE.clone.mul[r - 1] * 100) + '% 傷害' },
+      { key: 'e_hide', name: '暗隱術', sid: 'de_hide', tag: '職業主動技能', max: 3, d: r => '生命過低或被包圍時隱身 ' + DE.hide.dur[r - 1] + ' 秒：不會受傷、普通攻擊傷害 ×' + DE.hide.crit + '；現身時對周圍造成 ' + Math.round(DE.hide.end[r - 1] * 100) + '% 傷害，冷卻 ' + DE.hide.cd[r - 1] + ' 秒' },
+      { key: 'm_holy', name: '聖結界', sid: 'ck_holy', tag: '職業被動技能', max: 5, d: r => '被攻擊時自動展開結界 ' + HOLY.sec[r - 1] + ' 秒，期間擋下 ' + Math.round(HOLY.blk * 100) + '% 傷害，冷卻 ' + HOLY.cd + ' 秒' }
+    ],
     dk: [
       { key: 'l_slay', name: '屠宰者', sid: 'ck_slay', tag: '職業被動技能', max: 5, d: r => '普通攻擊連續打 ' + CKV.slay.seg[r - 1] + ' 段，第 2 段起每段傷害 ×' + CKV.slay.mul[r - 1] },
       { key: 'l_spin', name: '龍之旋斬', sid: 'ck_spin', tag: '職業主動技能', max: 5, d: r => '每 ' + CKV.spin.cd + ' 秒自動以自己為中心 ' + CKV.spin.rad[r - 1] + ' 格 360 度斬擊，傷害 ×' + CKV.spin.mul[r - 1] + '，普通怪短暫硬直' },
@@ -3919,7 +4486,7 @@ function hv(m,dt,d){
     else { S.moving = false; if (!S.set) { const a0 = (T.dir * 45 - 135) * Math.PI / 180; S.fx = Math.cos(a0); S.fy = Math.sin(a0); } }
     if (sp > 25) S.set = 1;
     // 突進進行中
-    if (S.dash) { const D = S.dash; D.t += dt; if (D.t <= D.dur) { const v = D.dist / D.dur; tryMove(T, D.ux * v * dt, D.uy * v * dt * 0.8); if (D.hit) for (const m of mons) { if (!m.dead && !D.hit.has(m) && Math.hypot(m.x - T.x, m.y - T.y) <= D.rad + (m.boss ? 18 : 0)) { D.hit.add(m); ckDmg(m, D.mul, T); } } } else S.dash = null; }
+    if (S.dash) { const D = S.dash; D.t += dt; if (D.t <= D.dur) { const v = D.dist / D.dur; tryMove(T, D.ux * v * dt, D.uy * v * dt * 0.8); if (D.hit) for (const m of mons) { if (!m.dead && !m.inv && !D.hit.has(m) && Math.hypot(m.x - T.x, m.y - T.y) <= D.rad + (m.boss ? 18 : 0)) { D.hit.add(m); ckDmg(m, D.mul, T); if (ck === 'darkelf' && !m.dead && ckLv('e_venom', T)) dePsn(m, ckLv('e_venom', T), 1, T); } } } else S.dash = null; }
     S.ccT = (T.frzT > 0 || T.curseT > 0) ? (S.ccT || 0) + dt : 0;
     S.chk = (S.chk || 0) - dt; if (S.chk > 0) return; S.chk = 0.1;
     if (ckLv('k_revive', T) && !(S.cd.revive > 0) && T.hp < T.maxhp * CKV.revive.hp) { T.hp = Math.max(T.hp, T.maxhp * CKV.revive.to); S.cd.revive = CKV.revive.cd; pop(T.x, T.y - 86, '死裡逃生', '#7dff9a', 1.2); spawnFx(FXMETA[744] ? 744 : 2244, T.x, T.y, T === P); if (T === P) SND.play(109, 0.9, 60); }
@@ -3986,12 +4553,125 @@ function hv(m,dt,d){
           const hit = new Set(), rad = CKV.dash.rad[r - 1] * GRID * actWm(T).range, mul = CKV.dash.mul[r - 1];
           ckCleanse(T === P, T); S.ccT = 0;
           S.cd.dash = CKV.dash.cd; S.dash = { t: 0, dur: CKV.dash.dur, dist: R, ux, uy, red: CKV.dash.red[r - 1], rad, mul, hit }; spawnFx(CKFX.dash, T.x, T.y, T === P);
-          for (const m of mons) { if (!m.dead && Math.hypot(m.x - T.x, m.y - T.y) <= rad + (m.boss ? 18 : 0)) { hit.add(m); ckDmg(m, mul, T); } }
+          for (const m of mons) { if (!m.dead && !m.inv && Math.hypot(m.x - T.x, m.y - T.y) <= rad + (m.boss ? 18 : 0)) { hit.add(m); ckDmg(m, mul, T); if (ck === 'darkelf' && !m.dead && ckLv('e_venom', T)) dePsn(m, ckLv('e_venom', T), 1, T); } }
         }
       }
     }
+    if (ck === 'darkelf') deTick(S, T);
   }
   function ckTick(dt) { return ckTickActor(P, dt); }
+  // ---- V185 黑暗妖精（保留單機版 1.5× 傷害倍率與自訂吸血／突襲破控補強） ----
+  const DE = {
+    rate: 1.7, mul: 0.75, reach: 104, spread: 0.30, n: 3, spd: 560,
+    wide: { reach: .12, spr: .12 },
+    venom: { dps: [.12, .16, .20, .24, .28], sec: 4, max: 3 },
+    fang: [.08, .12, .16, .20, .25],
+    burn: { ch: [.10, .13, .16, .19, .22], mul: 1.5 },
+    str: .04, dex: .04, walk: .06, anti: .05,
+    first: .04, low: .05, lowAt: .2, still: .03, run: .02, reachW: .03, psnSec: .4, elite: .02,
+    dash: { mul: [1.2, 1.4, 1.6, 1.8, 2.0], w: 48 },
+    cloud: { cd: 7, rad: 3.5, mul: [1.0, 1.2, 1.4, 1.6, 1.8], need: 3, bonus: .5 },
+    brk: { cd: 9, rad: 4, sec: 5, amt: [.15, .20, .25, .30, .35], need: 6 },
+    blind: { cd: 12, rad: 4, near: 2.5, need: 4, sec: [1.5, 1.9, 2.3, 2.7, 3.0] },
+    final: { cd: [30, 25, 20], rad: 22, mul: [2, 2.6, 3.2], low: 2, need: 8 },
+    clone: { cd: [18, 16, 14], dur: 8, n: [2, 3, 4], orb: 112, hit: 72, gap: 0.4, mul: [.5, .6, .7] },
+    hide: { cd: [25, 22, 19], dur: [3, 4, 5], crit: 1.6, end: [2, 2.5, 3], rad: 3, hp: .6, need: 6 }
+  };
+  const isDE = a => actCk(a || P) === 'darkelf';
+  function dePop(t, c, a) { const T = a || P, S = ckState(T); S.popN = (S.popT > time - 0.8) ? (S.popN || 0) + 1 : 0; S.popT = time; pop(T.x, T.y - 86 - (S.popN % 4) * 20, t, c, 0.9); }
+  const deRateActor = a => isDE(a) ? DE.rate * (1 + DE.dex * actCkLv(a, 'e_dex')) : 1;
+  const deRate = () => deRateActor(P);
+  const dePsnK = () => isDE(P) ? Math.max(0, 1 - DE.anti * ckLv('e_anti', P)) : 1;
+  const DE_SND = { doublesword: { M: [1515, 1516], F: [1524, 1525] }, claw: { M: [1517, 1518, 1519], F: [1517, 1518, 1519] }, dagger: { M: [901, 902], F: [901, 902] }, sword: { M: [248, 701], F: [248, 701] }, shuriken: { M: [1513, 1514], F: [1513] }, crossbow: { M: [461], F: [461] } };
+  function deSnd(a) { const T = a || P; if (T !== P) return; try { const k = pKind(), L = (DE_SND[k] || { M: [1520], F: [1520] })[window.__sex === 'F' ? 'F' : 'M']; SND.pickPlay(L, 0.4, 150); } catch (e) { } }
+  function deFan(base, mulK, extra, owner) {
+    const T = owner || P, W = actWm(T), n = DE.n + actCkLv(T, 'e_chain'), w = actCkLv(T, 'e_wide');
+    const reach = DE.reach * (1 + DE.wide.reach * w + DE.reachW * actCkLv(T, 'e_reach')) * W.range + formRng(T), life = reach / DE.spd, sp = DE.spread * (1 + DE.wide.spr * w), hit = new Set(), out = [];
+    for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * sp; out.push({ owner: T, x: T.x, y: T.y - 22, vx: Math.cos(a) * DE.spd, vy: Math.sin(a) * DE.spd, a, life, pierce: 0, hit, melee: true, mul: DE.mul * (mulK || 1), de: 1, extra: !!extra }); }
+    return out;
+  }
+  function deStrike(target, owner) {
+    const T = owner || P, base = Math.atan2((target.y - 18) - (T.y - 22), target.x - T.x), S = ckState(T);
+    const k = (T.hideT > time) ? DE.hide.crit : 1;
+    { const F = deFan(base, k, false, T); for (const a of F) arrows.push(a); const n = F.length; (S.sl || (S.sl = [])).push({ a: base, t: time, r: F[0].life * DE.spd, w: Math.abs(F[n - 1].a - F[0].a) / 2 + 0.16, hid: T.hideT > time }); if (S.sl.length > 6) S.sl.shift(); }
+    const dr = actCkLv(T, 'd_double');
+    if (dr && Math.random() < CKV.double.ch[dr - 1]) { const f = deFan(base, CKV.double.mul[dr - 1] / DE.mul * k, true, T); S.q.push({ t: CKV.double.gap, dbl: 1, a: f[0], more: f.slice(1) }); }
+    deSnd(T); T.dir = dirFromVec(Math.cos(base), Math.sin(base));
+    return true;
+  }
+  function deMul(a, m, owner) {
+    const T = owner || (a && a.owner) || P;
+    let k = a.mul * (1 + DE.str * actCkLv(T, 'e_str'));
+    { const hp = m.hp / (m.maxhp || 1); let x = 0; if (hp >= 0.999) x += DE.first * actCkLv(T, 'e_first'); if (hp < DE.lowAt) x += DE.low * actCkLv(T, 'e_low'); x += T.moving ? DE.run * actCkLv(T, 'e_run') : DE.still * actCkLv(T, 'e_still'); if (m.boss || m.elite) x += DE.elite * actCkLv(T, 'e_elite'); k *= 1 + x; }
+    const f = actCkLv(T, 'e_fang'); if (f && m.psnT > time) k *= 1 + DE.fang[f - 1];
+    const b = actCkLv(T, 'e_burn'); if (b && Math.random() < DE.burn.ch[b - 1]) { k *= DE.burn.mul; const S = ckState(T); if (!(S.cd.bfx > 0)) { S.cd.bfx = 1.2; spawnFx(2946, T.x, T.y, T === P); } }
+    return k;
+  }
+  function dePsn(m, lv, stacks, owner) {
+    if (!m || m.dead || m.inv) return; const T = owner || P, v = Math.max(1, lv | 0);
+    if (!(m.psnT > time)) m.psnN = 0;
+    m.psnN = Math.min(DE.venom.max, (m.psnN || 0) + (stacks || 1)); m.psnT = time + DE.venom.sec + DE.psnSec * actCkLv(T, 'e_psn'); m.psnD = shotAvgActor(T, DE.venom.dps[v - 1], true); m._psnOwn = T;
+  }
+  function deHit(a, m, dm, owner) { const T = owner || (a && a.owner) || P, v = actCkLv(T, 'e_venom'); if (v && !m.dead) dePsn(m, v, 1, T); }
+  const deNear = (R, a) => { const T = a || P; return mons.filter(m => !m.dead && !m.hid && !m.inv && Math.hypot(m.x - T.x, m.y - T.y) <= R + (m.boss ? 18 : 0)); };
+  function deTick(S, a) {
+    const T = a || P;
+    if (T === P) {
+      for (const m of mons) {
+        if (m.dead || !m.psnN) continue;
+        if (!(m.psnT > time)) { m.psnN = 0; continue; }
+        if (m.inv) continue;
+        const d = m.psnD * m.psnN * 0.1; m.hp -= d; m.psnA = (m.psnA || 0) + d;
+        if (!(m.psnP > time)) { m.psnP = time + 0.5; if (OPT.dmg) pop(m.x, m.y - 56, String(Math.max(1, Math.round(m.psnA))), '#7dff6a', 0.5); m.psnA = 0; }
+        if (m.hp <= 0) { if (m._psnOwn) m._lastOwn = m._psnOwn; killMon(m); }
+      }
+    }
+    { const r = actCkLv(T, 'e_cloud'); if (r && !(S.cd.cloud > 0)) { const L = deNear(DE.cloud.rad * GRID, T); if (L.length >= DE.cloud.need || L.some(m => m.boss)) { S.cd.cloud = DE.cloud.cd; spawnFx(2942, T.x, T.y, T === P, undefined, undefined, 2.4); dePop('毒霧爆發', '#7dff6a', T); for (const m of L) { const was = m.psnT > time; ckDmg(m, DE.cloud.mul[r - 1] * (was ? 1 + DE.cloud.bonus : 1), T); if (!m.dead) dePsn(m, actCkLv(T, 'e_venom') || 1, DE.venom.max, T); } } } }
+    { const r = actCkLv(T, 'e_break'); if (r && !(S.cd.brk > 0)) { const L = deNear(DE.brk.rad * GRID, T); if (L.length >= DE.brk.need || L.some(m => m.boss || m.elite)) { S.cd.brk = DE.brk.cd; spawnFx(3400, T.x, T.y, T === P); dePop('破壞盔甲', '#ffb347', T); for (const m of L) { m.brkT = time + DE.brk.sec; m.brkA = Math.max(m.brkT > time ? (m.brkA || 0) : 0, DE.brk.amt[r - 1]); } } } }
+    { const r = actCkLv(T, 'e_blind'); if (r && !(S.cd.blind > 0)) { if (deNear(DE.blind.near * GRID, T).length >= DE.blind.need) { S.cd.blind = DE.blind.cd; dePop('暗黑盲咒', '#c79bff', T); let n = 0; for (const m of deNear(DE.blind.rad * GRID, T)) { if (m.boss) continue; m.ctlAt = undefined; ckCtl(m, 0, 0, 0, DE.blind.sec[r - 1]); if (n++ < 14) hitFx(9218, m.x, m.y - 34, false); } } } }
+    { const r = actCkLv(T, 'e_final'); if (r && !(S.cd.final > 0)) { const L = deNear(DE.final.rad * GRID, T); if (L.length >= DE.final.need || L.some(m => m.boss)) { S.cd.final = DE.final.cd[r - 1]; const k = DE.final.mul[r - 1] * (1 + DE.final.low * Math.max(0, 1 - T.hp / T.maxhp)); spawnFx(2952, T.x, T.y, T === P, undefined, undefined, 1.6); dePop('會心一擊', '#ff5050', T); let n = 0; for (const m of L) { if (n++ < 16) hitFx(2949, m.x, m.y - 10, false); ckDmg(m, k, T); } } } }
+    {
+      const r = actCkLv(T, 'e_clone');
+      if (r && !(S.cd.clone > 0) && !(S.cl && S.cl.until > time) && deNear(9 * GRID, T).length >= 3) { S.cd.clone = DE.clone.cd[r - 1]; S.cl = { until: time + DE.clone.dur, n: DE.clone.n[r - 1], lv: r, t: 0, a0: Math.random() * 6.28 }; dePop('暗影分身', '#b6a0ff', T); spawnFx(2951, T.x, T.y, T === P); }
+      if (S.cl && S.cl.until > time) { S.cl.t += 0.1; if (S.cl.t >= DE.clone.gap) { S.cl.t = 0; for (const c of deClonePos(T)) { for (const m of mons) { if (m.dead || m.inv || m.hid) continue; if (Math.hypot(m.x - c.x, m.y - c.y) <= DE.clone.hit + (m.boss ? 18 : 0)) ckDmg(m, DE.clone.mul[S.cl.lv - 1], T); } } } }
+      else if (S.cl) S.cl = null;
+    }
+    {
+      const r = actCkLv(T, 'e_hide');
+      if (r && !(S.cd.hide > 0) && !(T.hideT > time) && (T.hp < T.maxhp * DE.hide.hp || deNear(DE.hide.rad * GRID, T).length >= DE.hide.need)) { S.cd.hide = DE.hide.cd[r - 1]; T.hideT = time + DE.hide.dur[r - 1]; S.hideLv = r; spawnFx(2941, T.x, T.y - 40, T === P); spawnFx(2943, T.x, T.y, T === P); dePop('暗隱術', '#9fb0c8', T); }
+      if (S.hideLv && !(T.hideT > time)) { const lv = S.hideLv; S.hideLv = 0; spawnFx(2951, T.x, T.y, T === P); for (const m of deNear(DE.hide.rad * GRID, T)) ckDmg(m, DE.hide.end[lv - 1], T); }
+    }
+  }
+  function deClonePos(a) {
+    const T = a || P, S = T.sks, C = S && S.cl, out = []; if (!C || !(C.until > time)) return out;
+    for (let i = 0; i < C.n; i++) { const an = C.a0 + time * 2.4 + i * Math.PI * 2 / C.n; out.push({ x: T.x + Math.cos(an) * DE.clone.orb, y: T.y + Math.sin(an) * DE.clone.orb * 0.62, a: an }); }
+    return out;
+  }
+  function deDrawSlash(a) {
+    const T = a || P;
+    try {
+      const S = T.sks, L = S && S.sl; if (!L || !L.length) return; const D = 0.14; ctx.save(); ctx.lineCap = 'round';
+      for (const q of L) {
+        const u = (time - q.t) / D; if (u < 0 || u >= 1) continue; const al = 1 - u, r = q.r * (0.55 + 0.45 * u), cy = T.y - 22;
+        ctx.beginPath(); ctx.ellipse(T.x, cy, r, r * 0.62, 0, q.a - q.w, q.a + q.w); ctx.strokeStyle = q.hid ? 'rgba(190,150,255,' + (0.75 * al) + ')' : 'rgba(225,235,255,' + (0.7 * al) + ')'; ctx.lineWidth = 5 * al + 1; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(T.x, cy, r * 0.88, r * 0.62 * 0.88, 0, q.a - q.w * 0.8, q.a + q.w * 0.8); ctx.strokeStyle = 'rgba(140,110,230,' + (0.35 * al) + ')'; ctx.lineWidth = 9 * al; ctx.stroke();
+      }
+      ctx.restore();
+    } catch (e) { try { ctx.restore(); } catch (_) { } }
+  }
+  function deDrawClones(a) {
+    const T = a || P;
+    try {
+      if (village || !isDE(T)) return; deDrawSlash(T); const L = deClonePos(T); if (!L.length) return;
+      const pl = (T === P) ? DATA.player : (T.spr || BASEM), act = actorActOf(T, 'attack'), tot = Math.max(1, prep(act).total * TICK), t = (time * 1000) % tot, ga = ctx.globalAlpha;
+      ctx.globalAlpha = 0.42; for (const c of L) drawAct(pl.gfx, null, act, t, true, dirFromVec(-Math.sin(c.a), Math.cos(c.a) * 0.62), c.x, c.y); ctx.globalAlpha = ga;
+    } catch (e) { }
+  }
+  try {
+    Object.assign(CKSND, { 2942: 1505, 2943: 1509, 2945: 1508, 2946: 6499, 2948: 1512, 2952: 1506, 3400: 1530 });
+    const NF = { "2941": { "0": { "frames": 1, "cellW": 28, "cellH": 19, "anchorX": -10, "anchorY": -3, "cols": 1, "rows": 1 } }, "2942": { "0": { "frames": 9, "cellW": 38, "cellH": 58, "anchorX": -6, "anchorY": 87, "cols": 9, "rows": 1 } }, "2943": { "0": { "frames": 13, "cellW": 45, "cellH": 54, "anchorX": -2, "anchorY": 96, "cols": 13, "rows": 1 } }, "2945": { "0": { "frames": 6, "cellW": 103, "cellH": 58, "anchorX": 23, "anchorY": 79, "cols": 6, "rows": 1 } }, "2946": { "0": { "frames": 9, "cellW": 71, "cellH": 72, "anchorX": 12, "anchorY": 88, "cols": 9, "rows": 1 } }, "2948": { "0": { "frames": 11, "cellW": 53, "cellH": 68, "anchorX": 3, "anchorY": 95, "cols": 11, "rows": 1 } }, "2952": { "0": { "frames": 16, "cellW": 105, "cellH": 112, "anchorX": 27, "anchorY": 78, "cols": 16, "rows": 1 } }, "3400": { "0": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "1": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "2": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "3": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "4": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "5": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "6": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 }, "7": { "frames": 20, "cellW": 112, "cellH": 473, "anchorX": 37, "anchorY": 432, "cols": 20, "rows": 1 } }, "3909": { "0": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "1": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "2": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "3": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "4": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "5": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "6": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "7": { "frames": 18, "cellW": 123, "cellH": 87, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 } }, "3910": { "0": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "1": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "2": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "3": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "4": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "5": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "6": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 }, "7": { "frames": 18, "cellW": 123, "cellH": 88, "anchorX": 33, "anchorY": 57, "cols": 18, "rows": 1 } }, "9218": { "0": { "frames": 15, "cellW": 33, "cellH": 40, "anchorX": -7, "anchorY": 74, "cols": 15, "rows": 1 } } };
+    for (const g in NF) if (!FXMETA[g]) FXMETA[g] = NF[g];
+  } catch (e) { }
   const ROYAL_UP = [
     { key: 'r_spear', name: '皇家護衛', tag: '職業主動技能', max: 2, d: r => '召喚城堡傭兵「槍兵」，場上共 ' + (r + 1) + ' 名；近戰突刺，替你擋怪' },
     { key: 'r_archer', name: '軍團擴編', tag: '職業主動技能', max: 2, d: r => '召喚城堡傭兵「弓箭手」，場上共 ' + (r + 1) + ' 名；遠距離射擊' },
@@ -4003,7 +4683,8 @@ function hv(m,dt,d){
     { key: 'r_aim', name: '精準指揮', tag: '職業被動技能', max: 5, d: r => '傭兵攻擊有機率暴擊（傷害 ×2，等級越高機率越高）' }
   ];
   function killMon(m) {
-    if (m.dead) return;
+    if (m.dead || m.inv) return;
+    if (m.boom && !m.boomed) { m.boomed = 1; try { addZone(m.x, m.y, { k: 'slam', r: m.boom, tele: 0.6, dur: 0.3, fx: 1990 }, m.dmg * 1.5, m.def.name + '的自爆'); } catch (e) { } }
     if (m._villageRaid) {
       m.dead = true; m.deadT = 0; SND.mon(m, 'death');
       if (m.boss && m.def.next) {
@@ -4068,7 +4749,15 @@ function hv(m,dt,d){
   }
   let _src = '', lastHit = null;
   function hurtPlayer(d, force, tru) {
+    if (RCB.inv > time || (P && P.hideT > time)) return;
+    d *= rcIn();
     if ((gmmOn() && GMM.god) || (P.invul > 0 && !force) || over || P._vilDown) return;
+    if (tru) {
+      SND.plr('dmg'); lastHurtAt = time; const ab = Math.min(P.mp, d); if (ab > 0) { P.mp -= ab; d -= ab; } P.hurt = 0.2;
+      if (ab > 0) pop(P.x, P.y - 60 - (d > 0.01 ? 14 : 0), '-' + Math.round(ab), '#7fb8ff', 0.7);
+      if (d > 0.01) { P.hp -= d; lastHit = { n: _src || '不明的力量', d: Math.round(d) }; pop(P.x, P.y - 60, '-' + Math.round(d), '#ff6a6a', 0.7); }
+      return;
+    }
     if (!force && ckDodge()) return;
     { const r = ckLv('k_solid'); if (r && !force && !(_att && Math.hypot(_att.x - P.x, _att.y - P.y) < 120) && Math.random() < CKV.solid[r - 1]) { pop(P.x, P.y - 60, '格擋', '#cfe8ff', 0.8); return; } }   // 騎士堅固防護：遠程／魔法攻擊（不是貼身的）有機率完全擋下
     SND.plr('dmg');
@@ -4148,7 +4837,7 @@ function hv(m,dt,d){
     const box = document.getElementById('endLoot'); box.innerHTML = '';
     const names = Object.keys(sessionLoot);
     if (!names.length) { box.innerHTML = '<span style="color:#9d9378">這局沒有掉寶</span>'; }
-    for (const n of names) { const e = document.createElement('em'); e.innerHTML = '<img src="' + GH_ASSETS + 'icons/' + LOOTID[n] + '.png" style="vertical-align:middle;margin-right:4px">'; e.appendChild(document.createTextNode(n + (sessionLoot[n] > 1 ? ' ×' + sessionLoot[n] : ''))); box.appendChild(e); }
+    for (const n of names) { const e = document.createElement('em'); e.innerHTML = '<img src="' + GH_ASSETS + 'icons/' + ICF(LOOTID[n]) + '.png" style="vertical-align:middle;margin-right:4px">'; e.appendChild(document.createTextNode(n + (sessionLoot[n] > 1 ? ' ×' + sessionLoot[n] : ''))); box.appendChild(e); }
     const _rwShow = !!(_rwSnap && (_rwSnap.items.length || _rwSnap.gold > 0) && typeof window.__l1sShowSettleCards === 'function');
     if (_rwShow) {
       _rwSnap.sub = '存活 ' + fmt(time) + '　擊殺 ' + kills + '　等級 ' + level;
@@ -4233,7 +4922,7 @@ function hv(m,dt,d){
       ctx.save(); ctx.translate(Math.round(o.x), Math.round(o.y)); ctx.scale(o.k, o.k); drawEff(o.act, tt, o.dir, 0, 0); ctx.restore();
     }
     for (const e of ents) {
-      if (e.p) { drawPlayer(); if (village && P.sayT > 0 && P.say) { const hp = playerHead(); drawBubble(hp.x, hp.y - 6, P.say); } continue; }
+      if (e.p) { { const _ga = ctx.globalAlpha; if (P.hideT > time) ctx.globalAlpha = 0.38; drawPlayer(); ctx.globalAlpha = _ga; deDrawClones(); } if (village && P.sayT > 0 && P.say) { const hp = playerHead(); drawBubble(hp.x, hp.y - 6, P.say); } continue; }
       if (e.va) { drawVillageAlt(e.va); continue; }
       if (e.al) { drawAlly(e.al); continue; }
       if (e.rm) { drawRemote(e.rm); continue; }
@@ -4242,9 +4931,10 @@ function hv(m,dt,d){
       const m = e.m, def = m.def, a = def.acts;
       if (m.x < cx - 120 || m.x > cx + vw + 120 || m.y < cy - 120 || m.y > cy + vh + 160) continue;
       // 菁英怪腳底光圈已移除（對不準、不好看）；菁英靠頭上名字顏色辨認
+      const _madd = MADDG[def.gfx]; if (_madd) ctx.globalCompositeOperation = 'lighter';
       if (m.inv > 0) ctx.globalAlpha = 0.22;
       if (m.dead) {
-        const act = a.death; if (!act) continue;
+        const act = a.death; if (!act) { if (_madd) ctx.globalCompositeOperation = 'source-over'; continue; }
         const t = m.deadT; const alpha = Math.max(0, 1 - Math.max(0, t - prep(act).total * TICK) / 700);
         ctx.globalAlpha = alpha; drawActS(m, def.gfx, def.shadow, act, t, false, m.dir); ctx.globalAlpha = 1;
       } else if ((m.state === 'hide' || m.state === 'rise') && a[m.actK]) {
@@ -4254,7 +4944,7 @@ function hv(m,dt,d){
       } else if (a.walk) {
         const moving = true; drawActS(m, def.gfx, def.shadow, a.walk, m.stT, true, m.dir);
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1; if (_madd) ctx.globalCompositeOperation = 'source-over';
       if (!m.dead) {
         const na = nameAnchor(def, m.dir), sc = m.boss ? BOSSSCALE * (def.sc || 1) : 1, cx = m.x + ((m.elite && !m.boss) ? bodyCenter(def, m.dir).dx : na.dx) * sc, ty = m.y + na.top * sc;
         let by = ty - 4;
@@ -4282,12 +4972,15 @@ function hv(m,dt,d){
       ctx.drawImage(im, f * m.cellW, 0, m.cellW, m.cellH, Math.round(a.x - m.anchorX), Math.round(a.y - m.anchorY), m.cellW, m.cellH);
     }
     for (const a of saura) { const d = dirFromVec(a.vx, a.vy), m = FXMETA[1662] && FXMETA[1662][d], im = fxImg(1662, d); if (!m || !im.complete || !im.naturalWidth) continue; const fr = Math.min(m.frames - 1, Math.floor(a.age * 14)) % m.frames; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, fr * m.cellW, 0, m.cellW, m.cellH, Math.round(a.x - m.anchorX), Math.round(a.y - m.anchorY), m.cellW, m.cellH); ctx.restore(); }
+    rcDraw();
     for (const a of sarrows) { const d = dirFromVec(a.vx, a.vy), m = FXMETA[66] && FXMETA[66][d], im = fxImg(66, d); if (!m || !im.complete || !im.naturalWidth) continue; const fr = Math.floor(a.age * 20) % m.frames; ctx.drawImage(im, fr * m.cellW, 0, m.cellW, m.cellH, Math.round(a.x - m.anchorX), Math.round(a.y - m.anchorY), m.cellW, m.cellH); }
     for (const e of eprojs) {
       if (e.wait > 0) continue; const dir = dirFromVec(e.vx, e.vy), gid = e.rg.arrow ? 66 : e.rg.gfx, fl = fxFile(gid, dir); if (fl == null) continue;
-      const m = FXMETA[gid][fl], im = fxImg(gid, fl); if (!im.complete || !im.naturalWidth) continue;
+      const m = FXMETA[gid][fl], im = fxImg(gid, m.src || fl); if (!im.complete || !im.naturalWidth) continue;
       const f = Math.floor(e.age * (e.rg.arrow ? 20 : 12)) % m.frames; if (!e.rg.arrow) ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(im, f * m.cellW, 0, m.cellW, m.cellH, Math.round(e.x - m.anchorX + (e.rg.ox || 0)), Math.round(e.y - m.anchorY + (e.rg.oy || 0)), m.cellW, m.cellH); ctx.globalCompositeOperation = 'source-over';
+      if (m.flip) { ctx.save(); ctx.translate(Math.round(e.x + (e.rg.ox || 0)), 0); ctx.scale(-1, 1); ctx.drawImage(im, f * m.cellW, 0, m.cellW, m.cellH, -m.anchorX, Math.round(e.y - m.anchorY + (e.rg.oy || 0)), m.cellW, m.cellH); ctx.restore(); }
+      else ctx.drawImage(im, f * m.cellW, 0, m.cellW, m.cellH, Math.round(e.x - m.anchorX + (e.rg.ox || 0)), Math.round(e.y - m.anchorY + (e.rg.oy || 0)), m.cellW, m.cellH);
+      ctx.globalCompositeOperation = 'source-over';
     }
     for (const p of mproj) {
       if (p.age < 0) continue; const d = fxFile(p.k.gfx, dirFromVec(p.dx || 1, p.dy || 0)); if (d == null) continue; const m = FXMETA[p.k.gfx][d], im = fxImg(p.k.gfx, d);
@@ -6701,7 +7394,7 @@ function hv(m,dt,d){
     },
   };
   const WORDER = ['help', 'char', 'skill', 'inv', 'party', 'opt', 'sys'];
-  const OPT_DEF = { sfxOn: !TOUCHDEV, musOn: true, sfxVol: 0.7, musVol: 0.5, names: true, hpbars: true, dmg: false, miss: true, lootpop: true, noCoinSnd: false, buffnote: true, noFx: false, fxMode: 0, mobLite: true, perf: false, noDuel: false, gfx: (TOUCHDEV ? 2 : 0), scale: (TOUCHDEV ? 1.5 : 1), alpha: 1, mapZoom: 0 };   // 手機預設把介面放大一點
+  const OPT_DEF = { sfxOn: false, musOn: true, sfxVol: 0.7, musVol: 0.5, names: true, hpbars: true, dmg: false, miss: true, lootpop: true, noCoinSnd: false, buffnote: true, noFx: false, fxMode: 0, mobLite: true, perf: false, noDuel: false, gfx: (TOUCHDEV ? 2 : 0), scale: (TOUCHDEV ? 1.5 : 1), alpha: 1, mapZoom: 0 };   // 預設關閉音效、開啟背景音樂；手機預設把介面放大一點
   const OPT = Object.assign({}, OPT_DEF); window.OPT = OPT;
   try { Object.assign(OPT, JSON.parse(localStorage.getItem('l1s_opt') || '{}')); } catch (e) { }
   window.__applyMapZoom = z => {
@@ -6797,7 +7490,7 @@ function hv(m,dt,d){
     o.onclick = e => { const m = e.target.closest('[data-m]'); if (m) { OPT.fxMode = +m.dataset.m; saveOpt(); addChat('技能特效：' + FXMODE_N[OPT.fxMode], 'sys'); o.remove(); try { refreshWin('opt'); } catch (_) { } return; } if (e.target === o || e.target.closest('[data-x]')) o.remove(); };
   }
   if (TOUCHDEV && OPT.gfxV !== 2) { OPT.gfx = 2; OPT.gfxV = 2; try { localStorage.setItem('l1s_opt', JSON.stringify(OPT)); } catch (e) { } }
-  if (TOUCHDEV && OPT.sfxV !== 1) { OPT.sfxOn = false; OPT.sfxV = 1; try { localStorage.setItem('l1s_opt', JSON.stringify(OPT)); } catch (e) { } }   // 手機一律先關閉音效一次，減少卡頓（玩家之後自己在選項打開會保留）   // 手機一律先改成最簡化畫質一次（之後玩家自己調的會保留）
+  if (OPT.sfxV !== 2) { OPT.sfxOn = false; OPT.musOn = true; OPT.sfxV = 2; try { localStorage.setItem('l1s_opt', JSON.stringify(OPT)); } catch (e) { } }   // 預設一律先關閉音效、開啟背景音樂（減少手機／裝置卡頓，之後玩家自己開關會保留）   // 手機一律先改成最簡化畫質一次（之後玩家自己調的會保留）
   try { resize(); } catch (e) { }
   function saveOpt() { try { localStorage.setItem('l1s_opt', JSON.stringify(OPT)); } catch (e) { } }
   uiScale = OPT.scale || 1;
@@ -6963,7 +7656,7 @@ function hv(m,dt,d){
   }
   // ---- 已學技能（UI 左邊兩排）／被動技能（畫面最右邊直的 buff 列） ----
   let _skKey = '';
-  const CKCDK = { k_shield: 'shield', k_counter: 'cnt', l_spin: 'spin', d_dash: 'dash', k_quake: 'quake', k_storm: 'storm' };
+  const CKCDK = { k_shield: 'shield', k_counter: 'cnt', l_spin: 'spin', d_dash: 'dash', k_quake: 'quake', k_storm: 'storm', e_cloud: 'cloud', e_break: 'brk', e_blind: 'blind', e_final: 'final', e_clone: 'clone', e_hide: 'hide' };
   // 主動技能的冷卻轉圈：圖示上蓋一層「時鐘式」遮罩，從 12 點鐘方向順時針慢慢掃開，掃完就是可以再施放
   function skCdTick(L, act) {
     const kids = L.children;
@@ -6971,7 +7664,7 @@ function hv(m,dt,d){
       const o = act[i], d = kids[i]; if (!d) continue;
       let rem = 0, tot = 0;
       if (o.cdk && o.cdk[0] === 'm' && /^m\d+$/.test(o.cdk)) { const id = +o.cdk.slice(1); rem = (P.mcd && P.mcd[id]) || 0; tot = MAGIC[id] ? magicCd(MAGIC[id], o.r) : 0; }
-      else if (o.cdk) { const S = P.sks; rem = (S && S.cd[o.cdk]) || 0; const r = o.r; tot = o.cdk === 'shield' ? CKV.shield.cd[r - 1] : o.cdk === 'cnt' ? CKV.counter.cd : o.cdk === 'spin' ? CKV.spin.cd : o.cdk === 'dash' ? CKV.dash.cd : o.cdk === 'quake' ? CKV.quake.cd : o.cdk === 'storm' ? CKV.storm.cd[r - 1] : 0; }
+      else if (o.cdk) { const S = P.sks; rem = (S && S.cd[o.cdk]) || 0; const r = o.r; tot = o.cdk === 'shield' ? CKV.shield.cd[r - 1] : o.cdk === 'cnt' ? CKV.counter.cd : o.cdk === 'spin' ? CKV.spin.cd : o.cdk === 'dash' ? CKV.dash.cd : o.cdk === 'quake' ? CKV.quake.cd : o.cdk === 'storm' ? CKV.storm.cd[r - 1] : o.cdk === 'cloud' ? DE.cloud.cd : o.cdk === 'brk' ? DE.brk.cd : o.cdk === 'blind' ? DE.blind.cd : o.cdk === 'final' ? DE.final.cd[r - 1] : o.cdk === 'clone' ? DE.clone.cd[r - 1] : o.cdk === 'hide' ? DE.hide.cd[r - 1] : 0; }
       let w = d._cdw; if (!w) { w = d._cdw = d.querySelector('.cdw'); }
       if (!w) continue;
       const f = tot > 0 ? Math.max(0, Math.min(1, rem / tot)) : 0;
@@ -8584,16 +9277,21 @@ function hv(m,dt,d){
   function skinDlg(n) { const el = $id('npcdlg'); el.classList.toggle('sk6', !!(n && n.id === 70906 && DLGOK[70906])); el.classList.toggle('sk7', !!(n && n.id === 70907 && DLGOK[70907])); if (n && DLGSK[n.id] && DLGOK[n.id]) { el.style.backgroundImage = 'url(assets/ui3/d3_' + n.id + '.png)'; el.classList.add('sk'); } else { el.style.backgroundImage = ''; el.classList.remove('sk'); } }
   function openGateWin(n) {
     npcOpen = true; $id('npcdlg').classList.add('hidden');
-    const GSTART = { main: 0, gl: GL_START, ds: DS_START, gi: GI_START, dv: DV_START, dd: DD_START, fo: FO_START, hy: HY_START };
+    const GSTART = { main: 0, gl: GL_START, ds: DS_START, gi: GI_START, dv: DV_START, dd: DD_START, fo: FO_START, hy: HY_START, hl: HL_START, or: OR_START };
     const badge = route => {
+      if (route === 'hl' || route === 'or') {
+        const _need = route === 'or' ? 45 : 50, ok = PL.S().lv >= _need;
+        return '<div style="position:absolute;right:4px;top:4px;padding:0 7px;line-height:20px;height:20px;font-size:13px;font-weight:bold;border-radius:3px;background:rgba(0,0,0,.72);border:1px solid ' + (ok ? '#3ddc6a' : '#ff4a4a') + ';color:' + (ok ? '#6dff94' : '#ff6a6a') + '">限定 Lv' + _need + ' 以上</div>';
+      }
       const st = STAGES[GSTART[route || 'main']]; if (!st) return ''; const rc = PL.rec(st.mapId), ok = PL.S().lv >= rc;   // 推薦等級：用永久等級比；符合綠色、不符合紅色（都能去）
       return '<div style="position:absolute;right:4px;top:4px;padding:0 7px;line-height:20px;height:20px;font-size:13px;font-weight:bold;border-radius:3px;background:rgba(0,0,0,.72);border:1px solid ' + (ok ? '#3ddc6a' : '#ff4a4a') + ';color:' + (ok ? '#6dff94' : '#ff6a6a') + '">推薦 Lv' + rc + '</div>';
     };
     const pic = (img, route, label) => '<div onclick="__gateGo(\'' + route + '\')" style="position:relative;cursor:pointer;width:210px;transition:transform .1s" onmouseover="this.style.transform=\'scale(1.05)\'" onmouseout="this.style.transform=\'\'" title="' + label + '"><img src="assets/codex/' + img + '.png" style="display:block;width:210px">' + badge(route || 'main') + '</div>';
+    const picGh = (img, route, label) => '<div onclick="__gateGo(\'' + route + '\')" style="position:relative;cursor:pointer;width:210px;transition:transform .1s" onmouseover="this.style.transform=\'scale(1.05)\'" onmouseout="this.style.transform=\'\'" title="' + label + '"><img src="' + GH_ASSETS + 'codex/' + img + '.png" style="display:block;width:210px;height:118px;object-fit:cover">' + badge(route || 'main') + '</div>';
     const txt = (route, label) => '<div onclick="__gateGo(\'' + route + '\')" style="position:relative;cursor:pointer;width:210px;height:82px;line-height:82px;text-align:center;border:1px solid #6b4a2a;background:linear-gradient(#4a2a14,#241008);color:#ffe9b0;font-size:16px;box-sizing:border-box">' + label + badge(route) + '</div>';
     let h = '<div style="text-align:center;color:#ddd3b8;margin-bottom:10px;font-size:15px">' + n.talk + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(3,210px);gap:10px;justify-content:center">'
-      + pic('6022', '', '說話之島').replace("__gateGo('')", "__gateGo('main')") + pic('6023', 'gl', '古魯丁') + pic('6024', 'ds', '沙漠') + pic('6025', 'gi', '奇岩') + pic('6016', 'dv', '龍之谷') + pic('6026', 'dd', '龍之谷地監') + pic('6017', 'fo', '妖精森林') + (((window.CLOUD && CLOUD.gm) || !ONLINE) ? pic('6018', 'hy', '海音') : '') + ((window.CLOUD && CLOUD.gm) || !ONLINE ? txt('e252', '活動：封閉的海音地監') + txt('e253', '活動：封閉的伊娃王國') + txt('e254', '活動：封閉的海音地監2') : '') + txt('doll', '🧸 魔法娃娃卡冊')
+      + pic('6022', '', '說話之島').replace("__gateGo('')", "__gateGo('main')") + pic('6023', 'gl', '古魯丁') + pic('6024', 'ds', '沙漠') + pic('6025', 'gi', '奇岩') + pic('6016', 'dv', '龍之谷') + pic('6026', 'dd', '龍之谷地監') + pic('6017', 'fo', '妖精森林') + (((window.CLOUD && CLOUD.gm) || !ONLINE) ? pic('6018', 'hy', '海音') : '') + picGh('gb_hl', 'hl', '火龍窟') + picGh('gb_or', 'or', '歐瑞') + ((window.CLOUD && CLOUD.gm) || !ONLINE ? txt('e252', '活動：封閉的海音地監') + txt('e253', '活動：封閉的伊娃王國') + txt('e254', '活動：封閉的海音地監2') : '') + txt('doll', '🧸 魔法娃娃卡冊')
       + '</div>'
       + '<div style="display:flex;justify-content:flex-end;margin-top:14px"><div onclick="openFirstKill()" onmouseover="this.style.filter=\'brightness(1.1)\'" onmouseout="this.style.filter=\'\'" style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:8px;color:#2a1c05;font-weight:700;font-size:15px;background:linear-gradient(#ffe9a6,#e8b94e 46%,#c6912f);border:2px solid #7a5516;box-shadow:0 2px 0 #5c3f10,0 4px 9px rgba(0,0,0,.5),0 0 14px rgba(255,205,90,.4);text-shadow:0 1px 0 rgba(255,255,255,.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2a1c05" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 3v14"/><path d="M12 7h3"/><path d="M12 10h3"/></svg>首殺圖鑑</div></div>';
     $id('nwT').textContent = '選擇出發地圖'; $id('nwB').innerHTML = h; $id('npcwin').classList.add('gate'); $id('npcwin').classList.remove('hidden');
@@ -8607,33 +9305,42 @@ function hv(m,dt,d){
     routeLootPreview(rt, () => { npcClose(); startRun(rt); });
   };
   function diffBar() {
-    const DESC = ['王血量／傷害 ¼、經驗 ×2，適合新手成長', '標準難度', '怪物 ×2，掉落／獎勵提升', '怪物 ×4，掉落／獎勵大幅提升'];
+    const DESC = ['王血量／傷害 ¼、經驗 ×2，適合新手成長', '標準難度｜經驗 ×2、掉落 ×2、稀有與首領寶箱 ×2', '怪物 ×2｜經驗 ×4、掉落 ×3.5、稀有與首領寶箱 ×4', '怪物 ×4｜經驗 ×7、掉落 ×6、稀有 ×8、首領寶箱 ×6'];
     let h = '<div style="text-align:center;color:#cfc09a;font-size:13px;margin-bottom:5px">難度</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">';
-    DIFF_NAMES.forEach((nm, d) => { const on = RUNDIFF === d; h += '<div onclick="__setDiff(' + d + ')" style="cursor:pointer;position:relative;width:92px;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#140d06 center/cover no-repeat url(assets/ui/diff' + d + '.png);border:2px solid ' + (on ? '#ffe9b8' : 'rgba(120,100,60,.35)') + ';box-shadow:' + (on ? '0 0 10px 1px #ffd27a' : 'none') + ';opacity:' + (on ? '1' : '.78') + '" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=\'' + (on ? '1' : '.78') + '\'"><div style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;font-size:15px;font-weight:bold;letter-spacing:1px;text-shadow:0 1px 3px #000,0 0 6px #000">' + nm + '</div></div>'; });
+    if ((window.__gateSegKey === 'hl' || window.__gateSegKey === 'or') && RUNDIFF < 1) RUNDIFF = 1;
+    DIFF_NAMES.forEach((nm, d) => { if ((window.__gateSegKey === 'hl' || window.__gateSegKey === 'or') && d === 0) return; const on = RUNDIFF === d; h += '<div onclick="__setDiff(' + d + ')" style="cursor:pointer;position:relative;width:92px;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#140d06 center/cover no-repeat url(assets/ui/diff' + d + '.png);border:2px solid ' + (on ? '#ffe9b8' : 'rgba(120,100,60,.35)') + ';box-shadow:' + (on ? '0 0 10px 1px #ffd27a' : 'none') + ';opacity:' + (on ? '1' : '.78') + '" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=\'' + (on ? '1' : '.78') + '\'"><div style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;font-size:15px;font-weight:bold;letter-spacing:1px;text-shadow:0 1px 3px #000,0 0 6px #000">' + nm + '</div></div>'; });
     h += '</div><div style="text-align:center;color:#9a8e6a;font-size:11px;margin:5px 0 2px">' + DESC[RUNDIFF] + '</div>';
     return h;
   }
-  const SEGTITLE = { main: '說話之島／冒險洞窟', gl: '古魯丁', ds: '沙漠', gi: '奇岩', dv: '龍之谷', dd: '龍之谷地監', fo: '妖精森林', hy: '海音' };
+  const SEGTITLE = { main: '說話之島／冒險洞窟', gl: '古魯丁', ds: '沙漠', gi: '奇岩', dv: '龍之谷', dd: '龍之谷地監', fo: '妖精森林', hy: '海音', hl: '火龍窟', or: '歐瑞' };
   function renderSegMenu(key) {
     const segs = SEGMENTS[key] || [];
     let h = diffBar();
     h += '<div style="text-align:center;color:#ddd3b8;margin:10px 0 8px;font-size:15px">' + (SEGTITLE[key] || '選擇關卡') + '：選擇段落</div>';
     h += '<div style="display:flex;flex-direction:column;gap:8px;align-items:center">';
-    segs.forEach((sg, i) => { h += '<div onclick="__gateSeg(\'' + key + '\',' + i + ')" style="cursor:pointer;position:relative;width:min(320px,90%);aspect-ratio:16/9;border:2px solid #6b5e3a;border-radius:8px;overflow:hidden;background:#1a140a center/100% 100% no-repeat' + (sg.img ? ' url(assets/seg/' + sg.img + '.png)' : '') + '" onmouseover="this.style.borderColor=\'#e0b860\'" onmouseout="this.style.borderColor=\'#6b5e3a\'"><div style="position:absolute;left:0;right:0;top:0;padding:5px 8px 10px;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,0));text-align:center;color:#ffe9c0;font-size:16px;font-weight:bold;text-shadow:0 2px 4px #000,0 0 6px #000">' + sg.label + '</div></div>'; });
+    const segBase = (key === 'hl' || key === 'or') ? (GH_ASSETS + 'seg/') : 'assets/seg/';
+    segs.forEach((sg, i) => { h += '<div onclick="__gateSeg(\'' + key + '\',' + i + ')" style="cursor:pointer;position:relative;width:min(320px,90%);aspect-ratio:16/9;border:2px solid #6b5e3a;border-radius:8px;overflow:hidden;background:#1a140a center/100% 100% no-repeat' + (sg.img ? ' url(' + segBase + sg.img + '.png)' : '') + '" onmouseover="this.style.borderColor=\'#e0b860\'" onmouseout="this.style.borderColor=\'#6b5e3a\'"><div style="position:absolute;left:0;right:0;top:0;padding:5px 8px 10px;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,0));text-align:center;color:#ffe9c0;font-size:16px;font-weight:bold;text-shadow:0 2px 4px #000,0 0 6px #000">' + sg.label + '</div></div>'; });
     h += '</div><div style="text-align:center;margin-top:12px"><div onclick="__gateBack()" title="返回" style="display:inline-block;width:200px;height:36px;cursor:pointer;background:center/contain no-repeat url(assets/ui/btn_back.png)"></div></div>';
     $id('nwT').textContent = '選擇關卡段落'; $id('nwB').innerHTML = h;
   }
   window.__setDiff = d => { RUNDIFF = d | 0; if (window.__gateSegKey) renderSegMenu(window.__gateSegKey); };
-  window.__gateSeg = (key, i) => { const seg = (SEGMENTS[key] || [])[i]; if (!seg) return; const rt = key === 'main' ? undefined : key; routeLootPreview(rt, () => { NEXTSEG = { s: seg.s, e: seg.e }; npcClose(); startRun(rt); }); };
+  window.__gateSeg = (key, i) => { const seg = (SEGMENTS[key] || [])[i]; if (!seg) return; const rt = key === 'main' ? undefined : key; window.__rlSeg = i; window.__rlName = seg.label; routeLootPreview(rt, () => { NEXTSEG = { s: seg.s, e: seg.e }; npcClose(); startRun(rt); }); };
   function routeStageRange(route) {
     const key = route || 'main';
-    const starts = [['main', 0], ['gl', GL_START], ['ds', DS_START], ['gi', GI_START], ['dv', DV_START], ['dd', DD_START], ['fo', FO_START], ['hy', HY_START]].filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]);
+    const starts = [['main', 0], ['gl', GL_START], ['ds', DS_START], ['gi', GI_START], ['dv', DV_START], ['dd', DD_START], ['fo', FO_START], ['hy', HY_START], ['hl', HL_START], ['or', OR_START]].filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]);
     const idx = starts.findIndex(x => x[0] === key); if (idx < 0) return null;
     const s = starts[idx][1]; let e = idx + 1 < starts.length ? starts[idx + 1][1] - 1 : STAGES.length - 1;
     if (e > EV_IDX - 1) e = EV_IDX - 1; if (e < s) e = s; return [s, e];
   }
   const ROUTE_HIDE = { main: [20288], gl: [20264, 20288, 20281, 20284], gi: [40261, 49130, 49133, 49134, 49135, 49136], dv: [40738, 20210], dd: [20288, 20281], hy: [20288, 20281, 49134] };
-  function routeDrops(route) {
+  function routeDrops(route, seg) {
+    const LRL = (window.__RL || {})[route || 'main'];
+    if ((route === 'hl' || route === 'or') && LRL) {
+      const a = Array.isArray(LRL[0]) ? (LRL[seg | 0] || []) : LRL;
+      const hide = new Set([...((typeof NO_DROP !== 'undefined' && NO_DROP) ? NO_DROP : []), ...(ROUTE_HIDE[route || 'main'] || [])]);
+      const ko = id => { const d = ITEMS[id]; return d.kind === 'weapon' ? 0 : d.kind === 'armor' ? 1 : 2; };
+      return a.filter(id => ITEMS[id] && !hide.has(+id) && !(typeof window.__l1sIsBlocked === 'function' && window.__l1sIsBlocked(+id, ITEMS[id].name || ''))).sort((x, y) => (ko(x) - ko(y)) || (x - y)).map(id => ({ id: +id, chance: 0 }));
+    }
     const rng = routeStageRange(route); if (!rng) return [];
     const hide = new Set([...((typeof NO_DROP !== 'undefined' && NO_DROP) ? NO_DROP : []), ...(ROUTE_HIDE[route || 'main'] || [])]);
     const best = {};
@@ -8667,19 +9374,20 @@ function hv(m,dt,d){
     return Object.keys(best).filter(id => ITEMS[id] && !hide.has(+id)).map(id => ({ id: +id, chance: best[id] })).sort((a, b) => (b.chance || 0) - (a.chance || 0));
   }
   function routeLootPreview(route, go) {
+    const _sg = window.__rlSeg, _sn = window.__rlName; window.__rlSeg = window.__rlName = undefined;
     const rng = routeStageRange(route); if (!rng) { go(); return; }
-    const list = routeDrops(route); const old = $id('rlpop'); if (old) old.remove();
+    const list = routeDrops(route, _sg); const old = $id('rlpop'); if (old) old.remove();
     const m = document.createElement('div'); m.id = 'rlpop';
     m.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:44;width:min(92vw,460px);max-height:84vh;display:flex;flex-direction:column;background:#15110a;border:3px solid #b79a55;border-radius:12px;box-shadow:0 0 30px #000;color:#f1e3b8;font:14px "Microsoft JhengHei","Noto Sans TC",sans-serif';
     let grid = '';
     if (!list.length) grid = '<div style="padding:20px;text-align:center;color:#b9a77a">（這條路線目前沒有可顯示的掉落資料）</div>';
     else for (const d of list) {
       const it = ITEMS[d.id]; grid += '<div class="rlit" data-id="' + d.id + '" style="display:flex;flex-direction:column;align-items:center;width:64px;cursor:pointer">' +
-        '<img src="' + GH_ASSETS + 'icons/' + d.id + '.png" style="width:40px;height:40px;image-rendering:pixelated" onerror="this.style.visibility=\'hidden\'">' +
+        '<img src="' + GH_ASSETS + 'icons/' + ICF(d.id) + '.png" style="width:40px;height:40px;image-rendering:pixelated" onerror="this.style.visibility=\'hidden\'">' +
         '<div style="font-size:10.5px;line-height:1.2;text-align:center;margin-top:2px;height:26px;overflow:hidden">' + it.name + '</div></div>';
     }
     m.innerHTML = '<div style="padding:10px 14px 4px;font-weight:bold;color:#ffd75e;font-size:16px">這條路線的掉落物</div>' +
-      '<div style="padding:0 14px 6px;font-size:12px;color:#b9a77a">' + STAGES[rng[0]].name + ' 起　共 ' + list.length + ' 種（點圖看詳細）</div>' +
+      '<div style="padding:0 14px 6px;font-size:12px;color:#b9a77a">' + (_sn || (STAGES[rng[0]].name + ' 起')) + '　共 ' + list.length + ' 種（點圖看詳細）</div>' +
       '<div style="flex:1;overflow:auto;padding:4px 10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">' + grid + '</div>' +
       '<div style="display:flex;gap:10px;padding:10px 14px">' +
       '<div id="rlGo" style="flex:1;text-align:center;padding:13px;background:#5a4a1e;border:2px solid #b79a55;border-radius:8px;font-weight:bold;cursor:pointer">出發</div>' +
@@ -10292,11 +11000,13 @@ function hv(m,dt,d){
   })();
   let RUNROUTE;
   function startRun(route) {
+    if (!NEXTSEG && route && SEGMENTS[route] && ({ hl: 1, or: 1 })[route]) { const _g = (window.__lastSeg && window.__lastSeg.r === route) ? window.__lastSeg : SEGMENTS[route][0]; if (_g && STAGES[_g.s]) NEXTSEG = { s: _g.s, e: _g.e }; }
+    if ((route === 'or' || route === 'hl') && !gmmOn() && (((typeof PL !== 'undefined' && PL.S && PL.S().lv) | 0) < (route === 'or' ? 45 : 50))) { try { addChat('需要永久等級 ' + (route === 'or' ? 45 : 50) + ' 以上才能進入這個區域（或開啟右上角 GM 模式測試）。', 'warn'); } catch (e) { } return; }
     if (typeof clearRunSnap === 'function') clearRunSnap();
     if (route !== 'ev') EVEND = 0;    // 從村莊出發冒險（route==='gl'：古魯丁路線，直接從遠古戰場開始）
     RUNROUTE = route; SCR_REV = 0; RUNON = false; EVRUN = false; if (SRV()) { runRepReset(); RUNON = true; const _dl = !!(DOLL_ON && dollSel && dollTok > 0); if (route === 'ev') { EVRUN = true; CLOUD.runStart(1, _dl); } else CLOUD.runStart(0, _dl); }   // 無限刷怪區、刷錢區也走伺服器結算（以前這兩區撿到的東西不回報給伺服器，存檔時就被伺服器修正掉＝東西消失）   // 活動專區（測試中）不進伺服器結算；無限刷怪區只開一個「計時用」的伺服器戰局，用來記排行榜的存活時間
     netLeave(); npcClose(); saveSave(); saveVill(); resetGame(false); let useDoll = ''; if (DOLL_ON) { useDoll = dollSel; if (useDoll) { if (dollTok > 0) { dollTok--; saveVill(); } else useDoll = ''; } } setDoll(useDoll); $id('chat').innerHTML = ''; if (dollSel) addChat(useDoll ? '消耗 1 張召喚符，帶上「' + DOLLBY[useDoll].name + '」（剩 ' + dollTok + ' 張）' : '沒有魔法娃娃召喚符了，這局不帶娃娃。', 'sys'); invDirty = true; closeAll(); $id('ui').classList.remove('hidden');
-    RUNSEGE = -1; const _seg = NEXTSEG; NEXTSEG = null; if (!_seg) RUNDIFF = 1;
+    RUNSEGE = -1; const _seg = NEXTSEG; NEXTSEG = null; if (!_seg) RUNDIFF = 1; window.__lastSeg = _seg ? { r: route, s: _seg.s, e: _seg.e } : null;
     if (_seg) {
       RUNSEGE = _seg.e; const _dtxt = RUNDIFF !== 1 ? '（難度：' + DIFF_NAMES[RUNDIFF] + '）' : '';
       if (_seg.s === 0) { SND.music(mapMusic(STAGES[0].mapId)); changeMap('說話之島', '探索並生存下去'); addChat('出發：說話之島！' + _dtxt, 'sys'); }
@@ -10310,10 +11020,13 @@ function hv(m,dt,d){
     else if (route === 'fo') { enterStage(FO_START); addChat('歡迎來到妖精森林！', 'sys'); }
     else if (route === 'hy' && ONLINE && !(window.CLOUD && CLOUD.gm)) { route = undefined; }
     else if (route === 'hy') { enterStage(HY_START); addChat('歡迎來到海音地監！', 'sys'); }
+    else if (route === 'hl') { enterStage(HL_START); addChat('歡迎來到火龍窟！', 'sys'); }
+    else if (route === 'or') { enterStage(OR_START); addChat('歡迎來到歐瑞地區！', 'sys'); }
     else if (route && route[0] === 'e' && HYE[route] != null) { if (ONLINE && !(window.CLOUD && CLOUD.gm)) route = undefined; else { enterStage(HYE[route]); addChat('歡迎來到活動地圖（測試中）', 'sys'); } }
     else if (route === 'cash') { enterStage(CASH_IDX); addChat('歡迎來到櫻花刷錢區！怪物血量、傷害 ×2，金幣 ×2，撐過 10 分鐘。', 'sys'); }
     else if (route === 'ev') { enterStage(EV_IDX); addChat('歡迎來到活動專區：無限刷怪區！撐過 2 小時。', 'sys'); }
     else { SND.music(mapMusic(STAGES[stageIdx].mapId)); addChat('歡迎來到說話之島！', 'sys'); changeMap('說話之島', '探索並生存下去'); }
+    P.hlPick = (route === 'hl') ? 2 : 0;
     repositionPartyNearP();
     $id('bossbar').style.display = 'none'; hideLayers();
   }
@@ -11060,7 +11773,7 @@ function hv(m,dt,d){
     drawAct(pl.gfx, pl.shadow, act, performance.now(), true, dir, 28, 78); ctx.restore();
     c2.clearRect(0, 0, 100, 100); c2.drawImage(cv, 0, 0, 100, 100, 0, 0, 100, 100);
   };
-  loadAll().then(() => {
+  loadAll().catch(e => { try { console.error('[loadAll]', e); } catch (_) { } }).then(() => {
     document.getElementById('loading').classList.add('hidden');
     if (window.__lgShow) window.__lgShow(); else document.getElementById('start').classList.remove('hidden');
     requestAnimationFrame(loop);
